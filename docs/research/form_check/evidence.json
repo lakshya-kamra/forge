@@ -1,0 +1,861 @@
+{
+  "meta": {
+    "feature": "Form check (on-device video analysis: pose, bar path, bar velocity, depth, rep phases, form score)",
+    "compiled": "2026-12-08",
+    "strengthScale": {
+      "strong": "several studies or a large sample, consistent findings, primary source read",
+      "moderate": "one solid primary study or a review table, primary or abstract-level source read",
+      "weak": "small sample, secondary citation, or conflicting studies",
+      "rule": "a sport rulebook definition rather than a research finding",
+      "unverified": "no peer-reviewed number found; a product heuristic. Must be shown to the user as a heuristic, never as science"
+    },
+    "verificationNote": "Every number below was read from the cited primary source, its abstract (PubMed / Europe PMC), or the Weakley 2021 review table, unless it is marked strength 'weak' (secondary) or 'unverified'. Full texts behind Thieme / Springer paywalls were not read; abstract-only figures are flagged in 'meaning'.",
+    "verification": {
+      "date": "2026-12-08",
+      "method": "Adversarial re-check of every threshold, depth criterion and validity figure against its cited source: Europe PMC abstracts/full texts, PMC pages, publisher pages, the Weakley 2021 SCJ PDF (Table 2 read), Crossref, arXiv, Google developer docs. Changes are logged in each entry's 'verification' block.",
+      "summary": {
+        "corrected": [
+          "vbt.squat.mvt.powerlifters (sample was misreported as 12 lifters / 9 M; abstract says 15, 12 M / 3 F)",
+          "vbt.deadlift.mvt (Lake sample description)",
+          "vbt.deadlift.1rm_prediction_error (exact kg range)",
+          "vbt.vl.squat.20pct (which references are cited)",
+          "vbt.vl.bench.30pct (secondary source named)",
+          "tech.squat.depth.parallel_angle (two different 'full squat' definitions had been merged)",
+          "validity.app.metric.vicon (unsupported LoA -0.07 to +0.28 m/s replaced; bias split by lift)",
+          "citations completed for several entries; Yue 2026 now published"
+        ],
+        "removed": [
+          "tech.descent.tempo: the 0.30-0.50 m/s eccentric-velocity figure (no identifiable source)"
+        ],
+        "still_unverified_or_partial": [
+          "tech.squat.depth.ipf exact 2026 wording",
+          "validity.app.metric.gymaware CCC/ICC/F1 details",
+          "validity.app.wl_analysis, validity.pose.blazepose_squat, validity.pose.mediapipe_knee_bias (abstract/snippet only)",
+          "validity.devices.review study count",
+          "vbt.vl.fatigue_validity 'Smith machine' detail"
+        ]
+      },
+      "scoringGuidanceAndCaveats": "Re-read against the corrected entries: the numbers they quote (MVT ranges, +28 % / 9-15 % 1RM errors, +0.06 to +0.13 m/s Metric bias, +/-4-6 cm displacement error, ~14 deg MediaPipe under-read, 45 cm plate) all still hold. No change needed."
+    }
+  },
+  "thresholds": [
+    {
+      "id": "vbt.squat.mvt.general",
+      "lift": "back_squat",
+      "metric": "mean concentric velocity at 1RM (V1RM / MVT), full squat, Smith machine, general population",
+      "value": 0.32,
+      "unit": "m/s (SD 0.03, range 0.24-0.37)",
+      "meaning": "80 strength-trained men, full squat (thighs below horizontal, knee 35-45 deg), Smith machine, eccentric controlled at ~0.50-0.70 m/s. Load (%1RM) = -12.87*MV^2 - 46.31*MV + 116.3 (R2 0.948, SEE 4.31 %1RM). MV ~1.19 m/s at 40 %1RM, ~0.67 m/s at 80 %1RM. Smith machine, not free bar: treat as an upper bound for free-weight lifters.",
+      "citation": "Sanchez-Medina L, Pallares JG, Perez CE, Moran-Navarro R, Gonzalez-Badillo JJ. Sports Med Int Open 2017;1(2):E80-E88. doi:10.1055/s-0043-102933 (https://pmc.ncbi.nlm.nih.gov/articles/PMC6226068/)",
+      "strength": "strong",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "PMC6226068 full text",
+        "note": "n=80 men, 0.32 +/- 0.03 (0.24-0.37) m/s, equation, R2 0.948, SEE 4.31 %, MV 1.19 @40 % and 0.67 @80 %, knee 35-45 deg, eccentric 0.50-0.70 m/s, Smith machine, T-Force LVT all match."
+      }
+    },
+    {
+      "id": "vbt.squat.mvt.powerlifters",
+      "lift": "back_squat",
+      "metric": "average concentric velocity at 1RM, free-weight squat, powerlifters",
+      "value": 0.23,
+      "unit": "m/s (SD 0.05)",
+      "meaning": "Trained powerlifters grind 1RM squats much slower than the general-population 0.32 m/s. Squat 1RM velocity was faster than deadlift and bench in the same lifters. RPE at 1RM 9.6 +/- 0.5. n=15 (12 M / 3 F).",
+      "citation": "Helms ER, et al. RPE and velocity relationships for the back squat, bench press, and deadlift in powerlifters. J Strength Cond Res 2017;31(2):292-297. doi:10.1519/JSC.0000000000001517 (https://pubmed.ncbi.nlm.nih.gov/27243918/)",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "corrected",
+        "checkedAgainst": "Europe PMC abstract (PMID 27243918) and Weakley 2021 Table 2",
+        "changes": [
+          {
+            "field": "meaning",
+            "was": "Sample is small (abstract-level sources give 12 lifters, 9 M / 3 F; Weakley 2021 Table 2 lists 15).",
+            "now": "n=15 (12 M / 3 F)",
+            "why": "The abstract states fifteen powerlifters, 3 women and 12 men; there is no 12-lifter / 9 M figure. Weakley Table 2 also lists 15."
+          }
+        ],
+        "note": "0.23 +/- 0.05 m/s and RPE 9.6 +/- 0.5 confirmed."
+      }
+    },
+    {
+      "id": "vbt.squat.mvt.banyard",
+      "lift": "back_squat",
+      "metric": "mean concentric velocity at 1RM, free-weight back squat, and its day-to-day reliability",
+      "value": 0.24,
+      "unit": "m/s (SD 0.06); between-day ICC 0.42, CV 22.5 %, SEM 0.05 m/s",
+      "meaning": "The SAME lifter's 1RM velocity varies ~22 % between days. A fixed MVT is therefore a population estimate with large individual error, which is why 'true max' and 1RM estimates must be shown as ranges.",
+      "citation": "Banyard HG, Nosaka K, Haff GG. Reliability and validity of the load-velocity relationship to predict the 1RM back squat. J Strength Cond Res 2017;31(7):1897-1904. doi:10.1519/JSC.0000000000001657 (abstract via Europe PMC, PMID 27669192)",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Europe PMC abstract (PMID 27669192)",
+        "note": "V1RM 0.24 +/- 0.06 m/s, ICC 0.42, SEM 0.05 m/s, CV 22.5 % confirmed."
+      }
+    },
+    {
+      "id": "vbt.squat.1rm_prediction_error",
+      "lift": "back_squat",
+      "metric": "1RM predicted from individual load-velocity profile (best method: 5 warm-up loads up to 90 %1RM)",
+      "value": "SEE 10.6 kg, CV 7.4 %; individual errors -5.5 % to +27.8 % of true 1RM; all methods differed significantly from actual 1RM (ES 0.71-1.04)",
+      "unit": "kg / % of 1RM",
+      "meaning": "Free-weight squat 1RM estimates from velocity can be off by more than a quarter for some lifters even with lab-grade measurement (linear transducer, n=17, actual 1RM 140 +/- 27 kg).",
+      "citation": "Banyard HG, Nosaka K, Haff GG. J Strength Cond Res 2017;31(7):1897-1904. doi:10.1519/JSC.0000000000001657",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Europe PMC abstract (PMID 27669192)",
+        "note": "n=17, 1RM 140.3 +/- 27.2 kg, 5-load method SEE 10.6 kg, CV 7.4 %, individual -5.5 to +27.8 %, ES 0.71-1.04 confirmed. The 5 warm-up loads were 20/40/60/80/90 %1RM."
+      }
+    },
+    {
+      "id": "vbt.bench.mvt.general",
+      "lift": "bench_press",
+      "metric": "mean propulsive / mean velocity at 1RM, bench press, general population",
+      "value": 0.17,
+      "unit": "m/s (reported 0.16 +/- 0.04 in n=120; 0.17 +/- 0.04 in n=75 athletes; 0.17 +/- 0.03 in n=30)",
+      "meaning": "Bench %1RM-velocity relationship R2 ~0.98 and stable across strength levels (Gonzalez-Badillo 2010). Most source studies used a Smith machine.",
+      "citation": "Gonzalez-Badillo JJ, Sanchez-Medina L. Movement velocity as a measure of loading intensity in resistance training. Int J Sports Med 2010;31(5):347-352. doi:10.1055/s-0030-1248333; values as tabulated in Weakley J, et al. Velocity-based training: from theory to application. Strength Cond J 2021;43(2):31-49, Table 2. doi:10.1519/SSC.0000000000000560",
+      "strength": "strong",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Gonzalez-Badillo 2010 abstract (Europe PMC, PMID 20180176); Weakley 2021 SCJ Table 2 (NSCA PDF read)",
+        "note": "0.16 +/- 0.04 (n=120, R2 0.98), 0.17 +/- 0.04 (n=75), 0.17 +/- 0.03 (n=30) confirmed; all three are marked Smith machine in Weakley Table 2."
+      }
+    },
+    {
+      "id": "vbt.bench.mvt.powerlifters",
+      "lift": "bench_press",
+      "metric": "average concentric velocity at 1RM, bench press, powerlifters",
+      "value": 0.1,
+      "unit": "m/s (SD 0.04)",
+      "meaning": "Powerlifters' maximal bench presses are ~40 % slower than the 0.17 m/s general value. A single bench MVT does not fit everyone.",
+      "citation": "Helms ER, et al. J Strength Cond Res 2017;31(2):292-297. doi:10.1519/JSC.0000000000001517",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Europe PMC abstract (PMID 27243918)",
+        "note": "0.10 +/- 0.04 m/s confirmed."
+      }
+    },
+    {
+      "id": "vbt.deadlift.mvt",
+      "lift": "deadlift",
+      "metric": "mean concentric velocity at 1RM, deadlift",
+      "value": "0.14-0.16",
+      "unit": "m/s (Helms 0.14 +/- 0.05 ACV, 15 powerlifters; Lake 0.16 +/- 0.05 MPV at actual 1RM, 12 moderately resistance-trained men; Ruf V1RM 0.15, 11 resistance-trained athletes)",
+      "meaning": "No study found separates sumo from conventional; apply the same range to both and say so.",
+      "citation": "Helms 2017 doi:10.1519/JSC.0000000000001517; Lake J, Naworynsky D, Duncan F, Jackson M. Sports (Basel) 2017;5(3):70. doi:10.3390/sports5030070; Ruf L, et al. (2018) as tabulated in Weakley 2021 Table 2 doi:10.1519/SSC.0000000000000560",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "corrected",
+        "checkedAgainst": "Helms abstract; Lake 2017 full text (PMC5968962); Weakley 2021 Table 2",
+        "changes": [
+          {
+            "field": "unit",
+            "was": "Lake 0.16 +/- 0.05 MPV in active men",
+            "now": "MPV at actual 1RM, 12 moderately resistance-trained men",
+            "why": "Lake's paper describes participants as moderately resistance-trained; 'active males' is Weakley's table wording. Sample sizes added."
+          }
+        ],
+        "note": "All three values confirmed."
+      }
+    },
+    {
+      "id": "vbt.deadlift.1rm_prediction_error",
+      "lift": "deadlift",
+      "metric": "1RM predicted from individual L-V profile + MVT (last rep of sets to failure)",
+      "value": "underestimated true 1RM by 16.3-27.8 kg mean (9-15 %); within-session velocity reliability ICC 0.45-0.94, CV 5-14 % across 65-90 %1RM",
+      "unit": "kg / ICC / CV",
+      "meaning": "Authors concluded individual L-V profiles should NOT be used to predict deadlift 1RM. n=12.",
+      "citation": "Lake J, et al. Sports (Basel) 2017;5(3):70. doi:10.3390/sports5030070 (https://pmc.ncbi.nlm.nih.gov/articles/PMC5968962/)",
+      "strength": "weak",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "corrected",
+        "checkedAgainst": "Lake 2017 full text (PMC5968962) Tables 1-2",
+        "changes": [
+          {
+            "field": "value",
+            "was": "16-28 kg",
+            "now": "16.3-27.8 kg mean",
+            "why": "Table 2 mean differences are 16.3, 25.5, 23.8 and 27.8 kg; ICC range in Table 1 is 0.450-0.935. Wording tightened, numbers otherwise correct."
+          }
+        ]
+      }
+    },
+    {
+      "id": "vbt.lv.relationship_strength",
+      "lift": "back_squat|bench_press",
+      "metric": "group-level %1RM vs velocity relationship",
+      "value": "R2 0.91-0.98",
+      "unit": "coefficient of determination",
+      "meaning": "Group relationships are very tight, but they describe averages. Weakley 2021 warns the MV-%1RM relationship is subject-specific (esp. light loads), affected by exercise, technique, sex and device, and that velocity-based 1RM prediction is 'expected to be compromised during free-weight lower-body exercises'.",
+      "citation": "Gonzalez-Badillo & Sanchez-Medina 2010 doi:10.1055/s-0030-1248333; Sanchez-Medina 2017 doi:10.1055/s-0043-102933; Pareja-Blanco F, et al. Int J Sports Med 2020;41(14):1047-1055 doi:10.1055/a-1171-2287; Weakley 2021 doi:10.1519/SSC.0000000000000560",
+      "strength": "strong",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Gonzalez-Badillo 2010 abstract (R2 0.98); Sanchez-Medina 2017 (R2 0.948-0.955); Pareja-Blanco 2020 abstract (R2 0.91-0.95, 25 M + 25 F); Weakley 2021 PDF",
+        "note": "Weakley text confirms the L-V relationship is subject-specific at light loads, depends on technique, sex and device, and that 1RM prediction is 'expected to be compromised during free-weight lower-body exercises'."
+      }
+    },
+    {
+      "id": "vbt.rpe_velocity.correlation",
+      "lift": "back_squat",
+      "metric": "average velocity vs RIR-based RPE correlation",
+      "value": "r = -0.88 (experienced), -0.77 (novice)",
+      "unit": "Pearson r",
+      "meaning": "Slower reps go with higher RPE, but experienced squatters were SLOWER at 1RM than novices. Training status shifts the whole velocity scale.",
+      "citation": "Zourdos MC, et al. Novel resistance training-specific RPE scale measuring repetitions in reserve. J Strength Cond Res 2016;30(1):267-275. doi:10.1519/JSC.0000000000001049",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Europe PMC abstract (PMID 26049792)",
+        "note": "r = -0.88 (experienced, n=15) and -0.77 (novice, n=14) confirmed; experienced were slower at 100 % and 90 %1RM."
+      }
+    },
+    {
+      "id": "vbt.rir.velocity_at_stop_reliability",
+      "lift": "back_squat|bench_press",
+      "metric": "velocity at which a set is stopped with 2, 4, 6 or 8 RIR",
+      "value": "within-person CV 4.4-8.0 %; similar across 65, 75, 85 %1RM",
+      "unit": "CV %",
+      "meaning": "Velocity of a rep carries information about RIR WITHIN a person once their own profile is known. Abstract does not give absolute velocities, so Forge cannot use population RIR-velocity cut-offs from this paper.",
+      "citation": "Moran-Navarro R, Martinez-Cava A, Sanchez-Medina L, Mora-Rodriguez R, Gonzalez-Badillo JJ, Pallares JG. Movement velocity as a measure of level of effort during resistance exercise. J Strength Cond Res 2019;33(6):1496-1504. doi:10.1519/JSC.0000000000002017 (abstract)",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Europe PMC abstract (PMID 29944141)",
+        "changes": [
+          {
+            "field": "citation",
+            "why": "Full author list filled in."
+          }
+        ],
+        "note": "CV 4.4-8.0 % at 65/75/85 %1RM, n=30 men, exercises bench press, full squat, prone bench pull, shoulder press confirmed. Abstract gives no absolute velocities, as stated."
+      }
+    },
+    {
+      "id": "vbt.vl.fatigue_validity",
+      "lift": "back_squat|bench_press",
+      "metric": "within-set velocity loss vs post-exercise lactate and other fatigue markers",
+      "value": "r = 0.93-0.97 with peak lactate; r = 0.91-0.97 with loss of velocity against the 1 m/s load and CMJ loss",
+      "unit": "Pearson r",
+      "meaning": "Velocity loss is a valid group-level marker of acute neuromuscular/metabolic fatigue. Velocity loss was greater in bench press than squat for the same protocol. n=18 (10 bench, 8 squat), Smith machine.",
+      "citation": "Sanchez-Medina L, Gonzalez-Badillo JJ. Velocity loss as an indicator of neuromuscular fatigue during resistance training. Med Sci Sports Exerc 2011;43(9):1725-1734. doi:10.1249/MSS.0b013e318213f880",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Europe PMC abstract (PMID 21311352)",
+        "note": "n=18 (10 BP, 8 SQ), r 0.93-0.97 with lactate, r 0.91-0.97 among velocity-loss, 1 m/s-load and CMJ losses, BP > SQ velocity loss confirmed. 'Smith machine' is not stated in the abstract and was not re-checked."
+      }
+    },
+    {
+      "id": "vbt.vl.percent_reps.relationship",
+      "lift": "back_squat|bench_press",
+      "metric": "velocity loss in set vs % of possible reps completed",
+      "value": "R2 0.97 (bench), 0.93 (squat) for 15-65 % velocity loss; for a given velocity loss, bench had completed a LOWER % of possible reps than squat",
+      "unit": "R2",
+      "meaning": "Group relationship is strong, but reps-to-failure at a given %1RM varied a lot between people (CV 15-22 % bench, 26-34 % squat). Do not reuse bench cut-offs for squat.",
+      "citation": "Rodriguez-Rosell D, Yanez-Garcia JM, Sanchez-Medina L, Mora-Custodio R, Gonzalez-Badillo JJ. J Strength Cond Res 2020;34(9):2537-2547. doi:10.1519/JSC.0000000000002881 (abstract)",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Europe PMC abstract (PMID 31045753)",
+        "note": "R2 0.97 BP / 0.93 SQ, CV 15-22 % BP / 26-34 % SQ, lower %reps for BP at a given VL (15-65 %) confirmed; n=20 men."
+      }
+    },
+    {
+      "id": "vbt.vl.squat.20pct",
+      "lift": "back_squat",
+      "metric": "velocity loss ~ proportion of set completed",
+      "value": "20 % velocity loss ~ about 50 % of possible reps; 40-50 % velocity loss ~ at or very close to failure",
+      "unit": "% velocity loss (first rep vs current rep)",
+      "meaning": "Useful as a coarse label ('far from failure' / 'close to failure'). Secondary statement citing the Gonzalez-Badillo group.",
+      "citation": "Pareja-Blanco F, Villalba-Fernandez A, Cornejo-Daza PJ, Sanchez-Valdepenas J, Gonzalez-Badillo JJ. Sports (Basel) 2019;7(3):59. doi:10.3390/sports7030059 (introduction, citing Sanchez-Medina & Gonzalez-Badillo 2011, Pareja-Blanco et al. 2017 and Gonzalez-Badillo et al. 2016)",
+      "strength": "weak",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "corrected",
+        "checkedAgainst": "Pareja-Blanco 2019 full text (PMC6473797) introduction",
+        "changes": [
+          {
+            "field": "citation",
+            "was": "citing Sanchez-Medina 2011 and Gonzalez-Badillo 2017",
+            "now": "citing Sanchez-Medina 2011, Pareja-Blanco 2017, Gonzalez-Badillo 2016",
+            "why": "Those are the three references the sentence actually cites."
+          }
+        ],
+        "note": "Both statements (20 % VL ~ 50 % of possible reps; 40-50 % VL ~ at or very close to failure) are in the introduction as background, not results of this study. Strength stays weak."
+      }
+    },
+    {
+      "id": "vbt.vl.bench.30pct",
+      "lift": "bench_press",
+      "metric": "velocity loss ~ proportion of set completed",
+      "value": "30 % velocity loss ~ about 50 % of maximum possible reps (Smith machine bench)",
+      "unit": "% velocity loss",
+      "meaning": "Bench loses velocity faster than squat per rep done. Secondary citation of Gonzalez-Badillo 2017 (Smith machine bench); equations not read directly.",
+      "citation": "Gonzalez-Badillo JJ, Yanez-Garcia JM, Mora-Custodio R, Rodriguez-Rosell D. Velocity loss as a variable for monitoring resistance exercise. Int J Sports Med 2017;38(3):217-225. doi:10.1055/s-0042-120324, as cited in Jukic I, Prnjak K, Helms ER, McGuigan MR. Physiol Rep 2024;12(5):e15955 (https://pmc.ncbi.nlm.nih.gov/articles/PMC10901726/)",
+      "strength": "weak",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "corrected",
+        "checkedAgainst": "Jukic 2024 Physiol Rep full text (PMC10901726); Gonzalez-Badillo 2017 abstract (PMID 28192832)",
+        "changes": [
+          {
+            "field": "citation",
+            "why": "The secondary source is now named (it was an anonymous PMC link). Jukic 2024 says ~50 % of max reps at 30 % VL in Smith machine bench press, citing Gonzalez-Badillo 2017."
+          }
+        ],
+        "note": "The Gonzalez-Badillo 2017 abstract confirms the bench VL-%reps relationship and gives prediction equations but not the 30 %/50 % pair itself."
+      }
+    },
+    {
+      "id": "vbt.vl.squat.freeweight_flaw",
+      "lift": "back_squat",
+      "metric": "between-session agreement of % reps completed at a given velocity loss, free-weight back squat",
+      "value": "agreement 'unacceptable' at 70, 80 and 90 %1RM; prediction absolute errors > 10 % of reps",
+      "unit": "% of reps",
+      "meaning": "In free-weight squats (n=46 trained, 15 F / 31 M) velocity loss did NOT reliably tell how close to failure a set was from one session to the next, with general OR individual equations. Title: 'Velocity loss is a flawed method...'. Directly contradicts using VL as a precise RIR meter.",
+      "citation": "Jukic I, Prnjak K, King A, McGuigan MR, Helms ER. Eur J Appl Physiol 2023;123:1343-1357. doi:10.1007/s00421-023-05155-x",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Europe PMC abstract (PMID 36823322)",
+        "note": "n=46 (15 F / 31 M), 70/80/90 %1RM, 'unacceptable' agreement, absolute errors > 10 % confirmed. Issue 6, pages 1343-1357."
+      }
+    },
+    {
+      "id": "vbt.vl.prescription_ranges",
+      "lift": "all",
+      "metric": "velocity-loss thresholds used to end sets",
+      "value": "<20 % (in-season / low fatigue); 20-40 % (off-season: more conditioning, lean mass, muscular endurance); commonly studied 10 / 20 / 30 %",
+      "unit": "% velocity loss",
+      "meaning": "Linear increase in fatigue, perceived effort and metabolic response with each step 10 -> 20 -> 30 %. Use for describing the set, not for judging 'good' form.",
+      "citation": "Weakley J, Mann B, Banyard H, McLaren S, Scott T, Garcia-Ramos A. Strength Cond J 2021;43(2):31-49. doi:10.1519/SSC.0000000000000560",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Weakley 2021 SCJ (NSCA PDF read)",
+        "note": "20-40 % off-season (conditioning, lean mass, muscular endurance), < 20 % in-season, and linear reductions in function with 10/20/30 % VL confirmed."
+      }
+    },
+    {
+      "id": "vbt.reps_variability",
+      "lift": "all",
+      "metric": "reps possible at 80 %1RM",
+      "value": "some individuals do twice as many as others (e.g., 8 vs 16)",
+      "unit": "reps",
+      "meaning": "Why %1RM and velocity tables cannot tell a given user's RIR without their own data.",
+      "citation": "Weakley 2021 doi:10.1519/SSC.0000000000000560 (citing Richens & Cleather 2014)",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Weakley 2021 SCJ (NSCA PDF read)",
+        "note": "'twice as many repetitions ... (e.g., 8 vs. 16)' at 80 %1RM confirmed; ref 72 is Richens & Cleather."
+      }
+    },
+    {
+      "id": "tech.squat.depth.ipf",
+      "lift": "back_squat",
+      "metric": "competition depth",
+      "value": "top surface of the legs at the hip joint lower than the top of the knees",
+      "unit": "landmark rule (hip crease below top of knee)",
+      "meaning": "IPF standard judged from the side; failure is a red-card fault. Pose landmarks (hip joint centre, knee joint centre) are NOT the same as the hip crease and top-of-knee surface; a calibrated offset is needed and borderline reps should be labelled 'borderline', not pass/fail.",
+      "citation": "IPF Technical Rules (2026 rulebook in effect 1 Mar 2026): https://www.powerlifting.sport/ (rule text quoted via secondary sources; rulebook PDF not read directly)",
+      "strength": "rule",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "partially verified",
+        "checkedAgainst": "search excerpts of IPF rulebook text and a 2026 referee briefing (powerlifting.sport rulebook PDF not opened)",
+        "note": "Wording 'top surface of the legs at the hip joint is lower than the top of the knees' appears as the red-card squat failure in rulebook excerpts. Exact 2026 wording not read from the official PDF; keep as 'rule' but re-check before quoting in UI copy."
+      }
+    },
+    {
+      "id": "tech.squat.depth.parallel_angle",
+      "lift": "back_squat",
+      "metric": "parallel / full squat definitions",
+      "value": "parallel = anterior thigh parallel to floor (~60-70 deg inner knee angle, as stated by review); deep/full (review) = back of thigh contacts calf, knee flexion ~40-45 deg; full (Sanchez-Medina 2017 protocol) = tops of thighs below horizontal, knee ~35-45 deg; half 80-100 deg; quarter 110-140 deg",
+      "unit": "deg",
+      "meaning": "No unanimous depth definition exists in the literature. 'Thigh angle vs horizontal' (hip-knee line) is a reasonable pose-derived proxy for 'parallel' but is NOT the IPF landmark rule; show both labels separately.",
+      "citation": "Rojas-Jaramillo A, et al. Front Sports Act Living 2024;6:1477796. doi:10.3389/fspor.2024.1477796; full-squat criterion from Sanchez-Medina 2017 doi:10.1055/s-0043-102933",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "corrected",
+        "checkedAgainst": "Rojas-Jaramillo 2024 full text (PMC11618833); Sanchez-Medina 2017 (PMC6226068)",
+        "changes": [
+          {
+            "field": "value",
+            "was": "full = top of thigh below horizontal, knee ~35-45 deg",
+            "now": "review: thigh-calf contact, ~40-45 deg; Sanchez-Medina protocol: thighs below horizontal, 35-45 deg",
+            "why": "The two sources define 'full' differently; the old text merged them. Quarter/half/parallel ranges confirmed. Note the review's angles are inner knee angles with 180 deg = full extension."
+          }
+        ],
+        "note": "Rojas-Jaramillo is a scoping review on knee health; the depth categories are from its background section."
+      }
+    },
+    {
+      "id": "tech.squat.bottom_angles_pl",
+      "lift": "back_squat",
+      "metric": "joint angles at max flexion, powerlifters/weightlifters, 60-100 %1RM (2D sagittal video at 2 m, 60 fps)",
+      "value": "hip (thigh-trunk) 50.8-56.1 deg; knee 50.7-56.7 deg; ankle 83.5-87.1 deg; hip less flexed as load rises",
+      "unit": "deg",
+      "meaning": "Descriptive reference only (n=17). Shows bottom position shifts with load; a small change near max is normal, not a fault.",
+      "citation": "Giustino V, et al. Kinematic analysis of the back squat at different load intensities in powerlifters and weightlifters. Front Sports Act Living 2024;6:1454309. doi:10.3389/fspor.2024.1454309",
+      "strength": "weak",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Giustino 2024 full text (PMC11565377) Table 1",
+        "note": "GoPro 9, 60 fps, ~2 m, n=17 (14 PL + 3 WL); hip 50.8-56.1, knee 50.7-56.7, ankle 83.5-87.1 deg confirmed. Only hip angle changed significantly (p=0.026); the paper's text says 'decrease' while the table values rise, so 'hip less flexed as load rises' follows the table."
+      }
+    },
+    {
+      "id": "tech.squat.ascent_speed_by_load",
+      "lift": "back_squat",
+      "metric": "ascent bar speed by load in powerlifters (video, not LPT)",
+      "value": "1.20 m/s at 60 %, 1.12 at 70 %, 1.02 at 80 %, 0.80 at 90 %, 0.62 at 100 % (estimated 1RM)",
+      "unit": "m/s",
+      "meaning": "Video-derived, 1RM estimated by Brzycki formula, and 'ascent speed' may not equal MCV: these values are inconsistent with LPT data (0.23-0.32 m/s at 1RM). Shown here as a warning that video speed metrics differ by definition; do NOT use as thresholds.",
+      "citation": "Giustino 2024 doi:10.3389/fspor.2024.1454309",
+      "strength": "weak",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Giustino 2024 full text Table 2",
+        "changes": [
+          {
+            "field": "value",
+            "why": "70 % value (1.12 m/s) added for completeness."
+          }
+        ],
+        "note": "Brzycki-estimated 1RM confirmed."
+      }
+    },
+    {
+      "id": "tech.descent.tempo",
+      "lift": "back_squat|bench_press",
+      "metric": "eccentric (descent) velocity used in standardized lab testing",
+      "value": "~0.50-0.70 m/s (full squat, Sanchez-Medina 2017)",
+      "unit": "m/s mean eccentric bar velocity",
+      "meaning": "These are lab standardization choices, not evidence that a descent of X s is 'good'. No peer-reviewed descent-duration norm was found. 'Controlled descent - 1.8 s' must be shown as descriptive, scored only for consistency across reps.",
+      "citation": "Sanchez-Medina 2017 doi:10.1055/s-0043-102933",
+      "strength": "weak",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "corrected",
+        "checkedAgainst": "Sanchez-Medina 2017 full text (PMC6226068)",
+        "changes": [
+          {
+            "field": "value/citation",
+            "was": "another protocol of the same group ~0.30-0.50 m/s (search snippet, source not identified)",
+            "now": "removed",
+            "why": "No source could be found for it."
+          }
+        ],
+        "note": "0.50-0.70 m/s confirmed."
+      }
+    },
+    {
+      "id": "tech.sticking.definition",
+      "lift": "back_squat|bench_press",
+      "metric": "sticking region definition",
+      "value": "from first peak bar velocity (vmax1) to first local velocity minimum (vmin) in the ascent",
+      "unit": "event definition",
+      "meaning": "Appears in maximal and near-maximal lifts. Forge can detect it from the bar-velocity trace and label it; it is a normal feature of heavy reps, not a fault.",
+      "citation": "Larsen S, Kristiansen E, van den Tillaar R. New insights about the sticking region in back squats. Front Sports Act Living 2021;3:691459. doi:10.3389/fspor.2021.691459; Gomo O, van den Tillaar R. The effects of grip width on sticking region in bench press. J Sports Sci 2016. doi:10.1080/02640414.2015.1046395 (https://pubmed.ncbi.nlm.nih.gov/26055260/); Elliott BC, Wilson GJ, Kerr GK. A biomechanical analysis of the sticking region in the bench press. Med Sci Sports Exerc 1989. doi:10.1249/00005768-198908000-00018 (https://pubmed.ncbi.nlm.nih.gov/2779404/)",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Larsen 2021 full text (PMC8217455); Europe PMC records for PMIDs 26055260 and 2779404",
+        "changes": [
+          {
+            "field": "citation",
+            "why": "Authors, titles and DOIs filled in."
+          }
+        ],
+        "note": "Definition vmax1 -> first local vmin, occurring in maximal and near-maximal lifts, confirmed in Larsen 2021."
+      }
+    },
+    {
+      "id": "tech.deadlift.sumo_vs_conv",
+      "lift": "deadlift",
+      "metric": "sumo vs conventional kinematics (national championship lifters)",
+      "value": "sumo trunk and thigh 5-10 deg more vertical; stance 70 +/- 11 cm vs 32 +/- 8 cm; feet out 42 +/- 8 vs 14 +/- 6 deg; conventional vertical bar distance, work and energy ~25-40 % greater",
+      "unit": "deg / cm / %",
+      "meaning": "Back-angle and bar-travel expectations must be style-specific. Horizontal bar distance not obtained.",
+      "citation": "Escamilla RF, Francisco AC, Fleisig GS, et al. A three-dimensional biomechanical analysis of sumo and conventional style deadlifts. Med Sci Sports Exerc 2000;32(7):1265-1275. doi:10.1097/00005768-200007000-00013 (abstract)",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Europe PMC abstract (PMID 10912892)",
+        "changes": [
+          {
+            "field": "citation",
+            "why": "Volume/pages added."
+          }
+        ],
+        "note": "12 sumo + 12 conventional national-championship lifters, 60 Hz video; 5-10 deg, 70 +/- 11 vs 32 +/- 8 cm, 42 +/- 8 vs 14 +/- 6 deg, 25-40 % confirmed."
+      }
+    },
+    {
+      "id": "tech.barpath.drift.squat",
+      "lift": "back_squat",
+      "metric": "acceptable horizontal bar drift",
+      "value": null,
+      "unit": "cm",
+      "meaning": "UNVERIFIED. No peer-reviewed acceptable-drift threshold in cm was found for the squat. A '< 5 cm' check is a product heuristic, AND smartphone video displacement error is itself about +/-5 cm (see validity.metric.rom). Report drift descriptively with its error band; do not penalize drift below ~8-10 cm.",
+      "citation": "none found; measurement error from Trowell 2024 doi:10.7717/peerj.17789",
+      "strength": "unverified",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "unverified (as labelled)",
+        "checkedAgainst": "no source; supporting error figures checked",
+        "note": "Remains a product heuristic. The cited measurement error (Trowell 2024 RoM LoA about +/-4-6 cm) was confirmed."
+      }
+    },
+    {
+      "id": "tech.barpath.drift.bench",
+      "lift": "bench_press",
+      "metric": "bench bar path shape",
+      "value": null,
+      "unit": "cm",
+      "meaning": "UNVERIFIED as a number. Experienced pressers typically move the bar up AND back toward the shoulders off the chest (a J-shaped path); a perfectly vertical path is NOT the target. Only a practitioner summary of McLaughlin's data was found. Do not score bench horizontal drift as a fault.",
+      "citation": "https://www.strongerbyscience.com/bench-press-bar-path/ (practitioner source)",
+      "strength": "unverified",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "unverified (as labelled)",
+        "checkedAgainst": "practitioner source not re-read",
+        "note": "Renner 2024 (PMC11575817) independently describes the IPF-standard bench press as having 'a J-curve shaped concentric bar path', supporting the qualitative point only."
+      }
+    },
+    {
+      "id": "tech.barpath.drift.deadlift",
+      "lift": "deadlift",
+      "metric": "acceptable horizontal bar drift",
+      "value": null,
+      "unit": "cm",
+      "meaning": "UNVERIFIED. No cm threshold found. Coaching convention is that the bar stays close to the legs; Forge may show drift away from the start position descriptively.",
+      "citation": "none found",
+      "strength": "unverified",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "unverified (as labelled)",
+        "checkedAgainst": "no source; supporting error figures checked",
+        "note": "Remains a product heuristic. The cited measurement error (Trowell 2024 RoM LoA about +/-4-6 cm) was confirmed."
+      }
+    },
+    {
+      "id": "tech.back_angle.consistency",
+      "lift": "back_squat|deadlift",
+      "metric": "torso angle change in ascent ('hips shoot up')",
+      "value": null,
+      "unit": "deg",
+      "meaning": "UNVERIFIED. No peer-reviewed threshold for acceptable torso-angle change was found. Note that Giustino 2024 found hip angle at the bottom changes with load, and pose hip/trunk angle error is ~4-15+ deg (see validity). Any 'back angle holds' check must use a wide tolerance and compare reps within the same set, not an absolute angle.",
+      "citation": "none found",
+      "strength": "unverified",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "unverified (as labelled)",
+        "checkedAgainst": "no source; supporting error figures checked",
+        "note": "Remains a product heuristic. The cited measurement error (Trowell 2024 RoM LoA about +/-4-6 cm) was confirmed."
+      }
+    }
+  ],
+  "validity": [
+    {
+      "id": "validity.lpt.reference",
+      "tool": "linear position transducer (e.g., GymAware, T-Force, RepOne)",
+      "metric": "mean concentric velocity",
+      "value": "reference standard for VBT studies; RepOne vs 3D motion capture RMSE 0.01-0.04 m/s",
+      "meaning": "All MVT and velocity-loss numbers above come from LPTs (often on a Smith machine). Forge's video estimates are not LPT-grade.",
+      "citation": "Renner A, Mitter B, Baca A. PLoS One 2024;19(11):e0313919. doi:10.1371/journal.pone.0313919",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Europe PMC abstract and full text (PMC11575817)",
+        "note": "RepOne and Qwik VBT together: SMB 0-0.21, RMSE 0.01-0.04 m/s vs Vicon (200 Hz)."
+      }
+    },
+    {
+      "id": "validity.app.mylift_powerlift.lab",
+      "tool": "PowerLift (iOS app later renamed MyLift; iPhone, 240 fps 720p slow-motion, user manually marks start/end frame, ROM measured with tape)",
+      "metric": "mean velocity vs linear transducer",
+      "value": "squat r 0.986, SEE 0.04 m/s, bias -0.005 m/s, ICC 0.981; bench r 0.973, SEE 0.05 m/s, bias -0.01 m/s, ICC 0.974 (n=10 powerlifters)",
+      "meaning": "Good validity ONLY with 240 fps, manual frame marking and a measured ROM, collected under ideal conditions. App developer was first author (disclosed).",
+      "citation": "Balsalobre-Fernandez C, et al. Front Physiol 2017;8:649. doi:10.3389/fphys.2017.00649",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Balsalobre-Fernandez 2017 full text (Frontiers) Tables 1-2",
+        "changes": [
+          {
+            "field": "value",
+            "why": "Per-lift ICC and bench bias added; sample size added. The paper names only 'PowerLift'."
+          }
+        ],
+        "note": "240 fps, manual frame selection, metric-tape ROM and developer conflict of interest all confirmed."
+      }
+    },
+    {
+      "id": "validity.app.powerlifting_2024",
+      "tool": "Qwik VBT, Metric VBT, MyLift vs RepOne LPT and Vicon, 20 powerlifters, SQ/BP/DL 45-90 %",
+      "metric": "mean concentric velocity",
+      "value": "Qwik VBT RMSE 0.01-0.04 m/s (comparable to LPT, no missed reps); Metric and MyLift RMSE 0.04-0.14 m/s, SMB -0.28 to 0.14; Metric missed 52 reps (33 deadlift) + 16 ghost reps; MyLift missed 175 (168 bench)",
+      "meaning": "Smartphone apps CAN match an LPT but most do not; deadlift and bench rep detection are the weak spots. Favourable filming conditions.",
+      "citation": "Renner A, Mitter B, Baca A. PLoS One 2024. doi:10.1371/journal.pone.0313919",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Renner 2024 full text (PMC11575817)",
+        "note": "20 powerlifters (14 M / 6 F), single reps 45-90 % of competition best, 589 reps; MT missed 7/12/33 (SQ/BP/DL) = 52, 16 ghost reps (2 SQ, 14 BP); ML missed 3/168/4 = 175; QW and RO no missed or ghost reps. iPhone SE 2022 on 1 m stand, 3 m lateral."
+      }
+    },
+    {
+      "id": "validity.app.metric.vicon",
+      "tool": "Metric VBT (automatic computer vision), 720p 60 fps, tripod 1.5 m from the rack, lens 1.3 m high, cameras at 0, +/-10, +/-20 deg",
+      "metric": "mean velocity and ROM vs Vicon",
+      "value": "velocity bias +0.09 to +0.13 m/s squat, +0.06 to +0.09 m/s bench (overestimates, proportional: larger at faster reps); LoA width about 0.28-0.29 m/s (abstract: squat LoA +0.03 to +0.25 m/s); squat CCC 0.83-0.89 (poor), bench 0.88-0.93 (poor to moderate); rep detection precision 0.94-1.00, recall 0.98-1.00",
+      "meaning": "Authors: 'currently insufficient for guiding VBT'. An error of 0.1 m/s is larger than the gap between a squat MVT (~0.24) and a moderate-effort rep (~0.35).",
+      "citation": "Trowell DA, et al. PeerJ 2024;12:e17789. doi:10.7717/peerj.17789",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "corrected",
+        "checkedAgainst": "Trowell 2024 abstract (Europe PMC) and full text (PMC11283170)",
+        "changes": [
+          {
+            "field": "value",
+            "was": "velocity bias +0.06 to +0.13 m/s, LoA about -0.07 to +0.28 m/s",
+            "now": "bias split by lift; LoA width ~0.28-0.29 m/s; abstract squat LoA +0.03 to +0.25 m/s",
+            "why": "No '-0.07 to +0.28' interval was found. The abstract's bench velocity LoA (-5.80 to 3.55 m/s) is a copy of the RoM numbers (a typo in the paper) and must not be used."
+          }
+        ],
+        "note": "Quote 'currently insufficient for guiding VBT' confirmed (Conclusions); n=24."
+      }
+    },
+    {
+      "id": "validity.metric.rom",
+      "tool": "Metric VBT",
+      "metric": "bar range of motion / displacement vs Vicon",
+      "value": "squat LoA -5.45 to +4.94 cm; bench -5.80 to +3.55 cm (averaged over camera angles); at 0 deg: squat -4.17 to +4.01 cm, bench -6.04 to +3.74 cm",
+      "meaning": "Video bar-position error is roughly +/-4-6 cm. Any bar-drift threshold under ~5 cm is within noise.",
+      "citation": "Trowell 2024 doi:10.7717/peerj.17789",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Trowell 2024 abstract and full text",
+        "changes": [
+          {
+            "field": "value",
+            "why": "Bench 0-deg LoA added."
+          }
+        ]
+      }
+    },
+    {
+      "id": "validity.app.metric.gymaware",
+      "tool": "Metric VBT vs GymAware LPT",
+      "metric": "MCV and displacement",
+      "value": "squat MCV CCC 0.981-0.993; bench and deadlift CCC 0.866-0.946; displacement CCC < 0.768 all lifts; rep detection 94.3 % (F1 0.971) vs 99.5 %; deadlift displacement ICC 0.753, CV 27.16 %",
+      "meaning": "Squat best, deadlift worst. Not recommended where high precision is required.",
+      "citation": "Puppyn NFT, Hofmeyr S, Brughelli M, Amdi CH. Int J Sports Sci Coach 2025. doi:10.1177/17479541251391967",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "partially verified",
+        "checkedAgainst": "Crossref record and abstract summary for doi:10.1177/17479541251391967 (published 2025-11-24, n=25)",
+        "note": "94.3 % vs 99.5 % rep detection, squat best / deadlift worst, poor displacement agreement and the 'cannot currently be recommended ... where high precision is required' conclusion confirmed. The CCC ranges, F1 0.971 and deadlift displacement ICC 0.753 / CV 27.16 % were not visible in the abstract and were not re-checked."
+      }
+    },
+    {
+      "id": "validity.app.wl_analysis",
+      "tool": "WL Analysis",
+      "metric": "barbell velocity",
+      "value": "met validity criteria (r >= 0.70, CV <= 10 %, ES <= 0.60) but NOT reliability criteria in a systematic review of 6 apps",
+      "meaning": "No primary validation study of WL Analysis was located; treat as weak evidence.",
+      "citation": "Puppyn NFT, Brughelli M. Systematic review of six smartphone apps for barbell velocity/displacement (18 studies; exact title not read). Int J Sports Sci Coach 2026. AUT repository record: https://openrepository.aut.ac.nz/items/c6d7478c-2152-4f7e-a7d4-abb112e5287e",
+      "strength": "weak",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "partially verified",
+        "checkedAgainst": "AUT repository record abstract via search",
+        "changes": [
+          {
+            "field": "citation",
+            "why": "Now names the journal and record page instead of a raw download link."
+          }
+        ],
+        "note": "Validity criteria r >= 0.70, CV <= 10 %, ES <= 0.60 met by WL Analysis; reliability (ICC >= 0.90, CV <= 10 %) met only by Metric and My Jump Lab. Full text not read."
+      }
+    },
+    {
+      "id": "validity.devices.review",
+      "tool": "commercial RT monitoring devices (44 studies)",
+      "metric": "overall",
+      "value": "most studies did not use a gold-standard criterion",
+      "meaning": "Published device validity figures may under- or over-state error.",
+      "citation": "Weakley J, Morrison M, Garcia-Ramos A, Johnston R, James L, Cole MH. The validity and reliability of commercially available resistance training monitoring devices: a systematic review. Sports Med 2021;51(3):443-502. doi:10.1007/s40279-020-01382-w",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "partially verified",
+        "checkedAgainst": "Europe PMC abstract (PMID 33475985)",
+        "changes": [
+          {
+            "field": "citation",
+            "why": "Title, volume and pages added."
+          }
+        ],
+        "note": "The '44 studies' count and 'most did not use a gold-standard criterion' finding are past the part of the abstract that was read; not re-checked."
+      }
+    },
+    {
+      "id": "validity.pose.mlkit",
+      "tool": "Google ML Kit Pose Detection (33 landmarks)",
+      "metric": "capabilities / limits",
+      "value": "base model ~30 fps on Pixel 4; 'accurate' model slower; z is experimental (not true 3D); single person; face must be visible; landmarks off-image get out-of-frame coordinates; beta API",
+      "meaning": "Full body must be in frame; side-on filming from 2-3 m is compatible. Plates/bar can occlude hips/knees in squat and deadlift.",
+      "citation": "https://developers.google.com/ml-kit/vision/pose-detection",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "developers.google.com/ml-kit/vision/pose-detection",
+        "note": "Beta with no SLA; ~30 fps Pixel 4 (base); accurate slower; z experimental in pixels; one person; face must be present; unrecognised landmarks get out-of-image coordinates; 33 points."
+      }
+    },
+    {
+      "id": "validity.pose.openpose_sagittal_gait",
+      "tool": "OpenPose, 2D sagittal video, walking",
+      "metric": "sagittal joint angle mean absolute error vs motion capture",
+      "value": "hip 4.0 deg, knee 5.6 deg, ankle 7.4 deg",
+      "meaning": "Best-case sagittal 2D accuracy (walking, unloaded, no occlusion). Squats/deadlifts with a loaded bar will be worse.",
+      "citation": "Stenum J, Rossi C, Roemmich RT. Two-dimensional video-based analysis of human gait using pose estimation. PLoS Comput Biol 2021;17(4):e1008935. doi:10.1371/journal.pcbi.1008935 (https://pmc.ncbi.nlm.nih.gov/articles/PMC8099131/)",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "PMC8099131 full text",
+        "changes": [
+          {
+            "field": "citation",
+            "why": "Volume and DOI added."
+          }
+        ],
+        "note": "Hip 4.0, knee 5.6, ankle 7.4 deg MAE confirmed."
+      }
+    },
+    {
+      "id": "validity.pose.blazepose_squat",
+      "tool": "BlazePose Heavy (MediaPipe), single camera",
+      "metric": "knee angle in squats",
+      "value": "squat RMSE 8.78 deg (rising to 25.43 deg under all-output stress test); static knee RMSE 15.49 deg vs goniometer with angle-dependent bias",
+      "meaning": "References were 2D video annotation and goniometry, not 3D motion capture. Error grows at deep flexion and with poor detection, i.e. exactly at the bottom of a squat.",
+      "citation": "Yue, Gu, Yu. Single-camera MediaPipe BlazePose knee-angle validation (title not read). JMIR Rehabil Assist Technol 2026;13:e102399. doi:10.2196/102399 (abstract via search snippets; full text not read)",
+      "strength": "weak",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "partially verified",
+        "checkedAgainst": "abstract text via search snippets (JMIR preprint page was in maintenance)",
+        "changes": [
+          {
+            "field": "citation",
+            "why": "The preprint is now published; citation updated."
+          }
+        ],
+        "note": "Squat RMSE 8.78 -> 25.43 deg under stress, static RMSE 15.49 deg, angle-dependent bias (over at shallow, under at deep flexion), squat ICC 0.773 and overall underestimation -5.12 deg appear in the abstract. Strength stays weak."
+      }
+    },
+    {
+      "id": "validity.pose.mediapipe_knee_bias",
+      "tool": "MediaPipe, single camera",
+      "metric": "knee flexion in squats vs reference system",
+      "value": "mean residual -13.9 +/- 15.1 deg (underestimates flexion); LoA about -43.5 to +15.5 deg",
+      "meaning": "Systematic under-reading of knee bend -> a squat may look shallower than it is. Depth calls near parallel are not trustworthy from raw landmarks.",
+      "citation": "Cosoli G, Arnesano M, Scalise L. Metrological characterization of MediaPipe for knee joint angle estimation during squat execution. 2026. https://iris.uniecampus.it/handle/11389/91575 (abstract via search snippet; full text not read)",
+      "strength": "weak",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "partially verified",
+        "checkedAgainst": "abstract via search snippet",
+        "changes": [
+          {
+            "field": "citation",
+            "why": "Authors and title added."
+          }
+        ],
+        "note": "-13.9 +/- 15.1 deg and LoA [-43.5, +15.5] deg confirmed in the abstract. Sample size and venue unknown; strength stays weak."
+      }
+    },
+    {
+      "id": "validity.pose.camera_angle",
+      "tool": "OpenPose 25-keypoint vs marker-based, front lunges, 4 oblique cameras",
+      "metric": "knee and hip RMSE by viewing angle",
+      "value": "knee 15.5-29.4 deg, hip 15.2-25.3 deg RMSE at 45-deg oblique views",
+      "meaning": "Off-sagittal views degrade 2D joint angles badly. Forge must ask for a true side-on view and warn when the body is rotated.",
+      "citation": "Baldinger M, Reimer LM, Senner V. Sensors 2025;25(3):799. doi:10.3390/s25030799",
+      "strength": "moderate",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "Baldinger 2025 full text (PMC11819822) Table 3",
+        "note": "Front lunges, 4 iPad cameras at 45-deg oblique positions; knee 15.50-29.44, hip 15.20-25.25 deg RMSE. Back-oblique views were best (~15-17 deg); front-left worst."
+      }
+    },
+    {
+      "id": "validity.pose.rt_technique",
+      "tool": "BlazePose on squat, bench, deadlift videos",
+      "metric": "technique assessment",
+      "value": "qualitative: recovers meaningful squat and deadlift patterns; strongly dependent on camera orientation and occlusion; non-sagittal views distort 2D angles",
+      "meaning": "Supports within-set rep-to-rep comparison more than absolute judgments. Preprint, numbers not read.",
+      "citation": "Turner J, Clark J, Keshtmand N. arXiv:2608.24384 (2026). https://arxiv.org/abs/2608.24384",
+      "strength": "weak",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed",
+        "checkedAgainst": "arxiv.org/abs/2608.24384 (submitted 2026-08-25)",
+        "note": "Title 'Markerless Pose Estimation for Resistance Training Technique Assessment'; qualitative claims match the abstract. Preprint, not peer reviewed."
+      }
+    }
+  ],
+  "scoringGuidance": "1) Split every check into DESCRIBE vs JUDGE. Describe (always shown, never scored): bar velocity per rep, descent time, sticking region, bar-path drift, velocity loss. Judge (can move the score) only where a cited threshold exists AND Forge's measurement error is smaller than the margin being judged. 2) Depth: score against the user's chosen standard (IPF hip-crease-below-knee, or thigh-to-horizontal 'parallel'). Because pose knee/hip errors are ~5-15 deg and MediaPipe tends to under-read knee flexion, any rep within +/-5-8 deg of the line is 'borderline - can't tell from video', worth neither full credit nor a penalty. 3) Velocity numbers must show an uncertainty band (at least +/-0.05 m/s for well-calibrated side-on 60 fps video; Metric-class apps showed +0.06 to +0.13 m/s bias). Calibrate pixels-to-metres from the plate diameter (45 cm competition plate) and refuse velocity output if no plate/scale is found. 4) Proximity to failure: say 'near your limit' only when the slowest rep is within a range covering the lift's MVT for that population (squat 0.23-0.32, bench 0.10-0.17, deadlift 0.14-0.16 m/s) AND the user did not report more RIR. Never state a precise RIR or 1RM from one video; show 1RM estimates (if at all) as a wide range (squat errors up to +28 %, deadlift underestimates of 9-15 % in studies with LPTs). Personalize MVT once the user logs actual failures/1RMs. 5) Velocity loss: show it, label coarse bands (under 20 %: well short of failure; 20-40 %: moderate-to-hard; over 40 % squat / lower for bench: close to failure), and cite that free-weight squat VL is unreliable for exact RIR (Jukic 2023). Do not score it as 'form'. 6) Bar path and back angle: no validated cm or degree thresholds exist, and video displacement error is ~+/-5 cm, so these checks should compare reps within the set (consistency) with wide tolerances and carry at most a small weight, labelled as heuristics. Bench bar path should never be penalized for moving toward the shoulders. 7) Suggested weights for a 100-point score (product choice, not evidence): depth 30 (only where pose confidence is high), rep-to-rep consistency of descent tempo 15, bar-path consistency 15, torso-angle consistency 15, pose/scene quality gate 25 (side-on view, full body visible, plate detected, fps >= 30). If the quality gate fails, show 'Not enough to score' rather than a low score. Each check shows pass / borderline / not measured, the measured value, its error band, and a 'why' link to the citation.",
+  "caveats": [
+    "Almost all MVT and velocity-loss numbers were measured with linear transducers, many on Smith machines with men only; free-weight, female and powerlifter values differ (e.g., bench 1RM 0.10 m/s in powerlifters vs 0.17 m/s general).",
+    "1RM velocity is unstable within the same person day to day (squat CV 22.5 %, ICC 0.42; Banyard 2017). A single MVT is a population guess.",
+    "Velocity-based 1RM prediction was inaccurate in free-weight squat (errors to +27.8 %) and deadlift (underestimated 9-15 %); Weakley 2021 says accuracy is expected to be compromised in free-weight lower-body lifts.",
+    "Velocity loss tracks fatigue at the group level, but in free-weight back squats it did not reliably predict % of reps completed across sessions (absolute errors > 10 %; Jukic 2023).",
+    "Smartphone video velocity is less accurate than an LPT for most apps (Metric bias +0.06 to +0.13 m/s vs Vicon); the one high-validity app study (PowerLift) used 240 fps with manual frame marking, which Forge does not replicate automatically.",
+    "Video bar displacement error is about +/-4-6 cm, so a 'drifts under 5 cm' claim is inside measurement noise.",
+    "2D pose joint-angle errors range from ~4-6 deg (ideal sagittal walking) to 15-30 deg (oblique views, deep flexion, stress conditions); MediaPipe tended to under-read squat knee flexion by ~14 deg in one study.",
+    "Pose landmarks are joint centres, not the hip crease or the top of the knee used by the IPF rule; depth calls need an offset and a borderline zone.",
+    "No peer-reviewed thresholds were found for acceptable bar drift (cm) in squat, bench or deadlift, for torso-angle change, or for descent duration; those checks are product heuristics and must be labelled as such.",
+    "No study separating sumo and conventional deadlift velocity at 1RM was found.",
+    "Several figures (Yue 2026 BlazePose, Cosoli 2026 MediaPipe, WL Analysis review, Pareja-Blanco secondary VL statements, IPF rule wording) were read only from search snippets or secondary sources; re-verify before shipping copy that quotes them.",
+    "ML Kit pose is a beta API; it needs the face visible and full body in frame, and plates/bar can occlude hips and knees.",
+    "Coaching notes from the numbers (optional AI) must carry these same uncertainty bands and must not claim injury risk; none of the evidence here links these form metrics to injury."
+  ]
+}

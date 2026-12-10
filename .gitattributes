@@ -8,3 +8,6 @@
 *.otf binary
 *.glb binary
 *.apk binary
+*.task binary
+*.tflite binary
+*.mp4 binary

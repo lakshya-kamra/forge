@@ -1,0 +1,351 @@
+{
+  "feature": "Form check (on-device video analysis: pose, bar path, bar velocity, depth, rep phases, form score)",
+  "researched_on": "2026-12-08",
+  "project_constraints": {
+    "agp": "9.4.0",
+    "compileSdk": "37.2",
+    "minSdk": 26,
+    "camerax": "1.6.2 (androidx.camera group already in libs.versions.toml as version.ref camera)",
+    "already_uses_mlkit": "com.google.mlkit:barcode-scanning:17.3.0",
+    "target_device": "vivo X200 Pro (MediaTek Dimensity 9400, arm64-v8a)",
+    "privacy_rule": "Forge never keeps the video. Gallery pick = read only. In-app recording goes to the user's own gallery (Movies/Forge Form). Frames processed in memory; only numbers persisted; nothing sent to an AI provider except optional numbers-only coaching note via repo.ai.",
+    "verification": {
+      "date": "2026-12-08",
+      "status": "confirmed",
+      "checkedAgainst": "gradle/libs.versions.toml, app/build.gradle.kts, maven.google.com (dl.google.com/dl/android/maven2) maven-metadata.xml, POMs and HTTP HEAD",
+      "note": "agp 9.4.0, compileSdk 37 + minor 2, minSdk 26, camera 1.6.2 and mlkit barcode-scanning 17.3.0 match the repo; all exist on Google Maven (AGP 9.5.3 and CameraX 1.7.0 are newer)."
+    }
+  },
+  "pose": {
+    "recommendation": {
+      "choice": "MediaPipe Tasks Pose Landmarker",
+      "artifact": "com.google.mediapipe:tasks-vision:1.2.3",
+      "model": "pose_landmarker_full.task bundled in app/src/main/assets (9,398,198 bytes, float16)",
+      "running_mode": "RunningMode.VIDEO, detectForVideo(mpImage, timestampMs) with the container presentation timestamp of each frame",
+      "delegate": "Delegate.GPU via BaseOptions.setDelegate, fall back to Delegate.CPU if creation throws",
+      "why": [
+        "Actively maintained: MediaPipe 1.3.0 published 2026-12-03 (maven lastUpdated 20261203200519); ML Kit pose-detection is still 18.0.0-beta5, last published 2024-08-07 and labelled beta with no SLA or deprecation policy.",
+        "VIDEO running mode is exactly the offline-file use case: synchronous, every frame processed in order, temporal smoothing keyed on caller-supplied monotonic timestamps. ML Kit only has STREAM_MODE (tracking, made for camera feeds) and SINGLE_IMAGE_MODE (re-detects every frame, no tracking) and takes no timestamps.",
+        "worldLandmarks: 33 points in metres with origin at mid-hip. Useful as a cross-check for segment angles that do not depend on the image plane. ML Kit z is pixel-scaled, experimental, and not true 3D.",
+        "Per-landmark visibility and presence (0..1) for choosing the camera-facing side and gating low-confidence frames; ML Kit offers inFrameLikelihood only.",
+        "Apache-2.0 model card and library; no Google Play services dependency (ML Kit pose pulls play-services-base/basement and firebase-components).",
+        "Heavy model (30,664,242 bytes) can be added later as an opt-in 'max accuracy' download without changing code."
+      ],
+      "version_pin_reason": "tasks-vision 1.3.0 and tasks-core 1.3.0 raise the AAR manifest minSdkVersion to 28 (verified by unzipping both AARs; 1.2.3 is 24). Forge's minSdk is 26, so pin 1.2.3. If Forge later moves to minSdk 28, 1.3.0 is a drop-in bump. Do NOT use tools:overrideLibrary to force 1.3.0 onto API 26-27.",
+      "sixteen_kb_pages": "tasks-core 1.2.3 jni/arm64-v8a/libmediapipe_tasks_jni.so PT_LOAD alignment = 16384 (checked by parsing the ELF program headers). ML Kit's libxeno_native.so (com.google.mlkit:mediapipe-internal:17.0.0-beta10) is also 16 KB aligned.",
+      "verification": {
+        "date": "2026-12-08",
+        "status": "partially verified",
+        "checkedAgainst": "maven.google.com (dl.google.com/dl/android/maven2) maven-metadata.xml, POMs and HTTP HEAD; developers.google.com/edge/mediapipe setup guide; storage.googleapis.com HEAD",
+        "note": "tasks-vision/tasks-core 1.2.3 (published 2026-11-11) and 1.3.0 (2026-12-03, lastUpdated 20261203200519) exist only on Google Maven (Maven Central 404). pose-detection 18.0.0-beta5 lastUpdated 20240807012204 confirmed. Model sizes 5,777,746 / 9,398,198 / 30,664,242 B confirmed by HEAD. NOT re-verified (would need downloading AARs): the AAR manifest minSdk values (1.2.3 = 24, 1.3.0 = 28) and the 16 KB ELF alignment. CAUTION: the official MediaPipe Android setup guide currently states minSdk 28; if Google treats <28 as unsupported for all versions, the 1.2.3 pin keeps the build working but not a supported config. Confirm by unzipping tasks-core-1.2.3.aar before relying on it."
+      }
+    },
+    "mediapipe_tasks_vision": {
+      "group_artifact": "com.google.mediapipe:tasks-vision",
+      "repository": "Google Maven (dl.google.com/dl/android/maven2); not on Maven Central (repo1 returns 404)",
+      "latest": "1.3.0 (2026-12-03)",
+      "recent_versions": [
+        "1.2.0",
+        "1.2.1",
+        "1.2.2",
+        "1.2.3",
+        "1.3.0"
+      ],
+      "transitive": {
+        "tasks-core": "same version; carries the native JNI lib",
+        "litertlm-android": "com.google.ai.edge.litertlm:litertlm-android:0.18.0 declared optional=true in the 1.3.0 POM, so it is not pulled in",
+        "others": "androidx.annotation 1.1.0, guava 27.0.1-android, flogger + flogger-system-backend 0.6, protobuf-javalite 4.26.1, com.google.android.datatransport transport-api 3.0.0 / transport-backend-cct 3.1.0 / transport-runtime 3.1.0 (metrics upload); same list in 1.2.3 and 1.3.0"
+      },
+      "sizes": {
+        "tasks-vision-1.3.0.aar": 471256,
+        "tasks-core-1.3.0.aar": 33924930,
+        "libmediapipe_tasks_jni.so arm64-v8a 1.3.0 (uncompressed)": 16562200,
+        "libmediapipe_tasks_jni.so arm64-v8a 1.2.3 (uncompressed)": 15971160,
+        "pose_landmarker_lite.task": 5777746,
+        "pose_landmarker_full.task": 9398198,
+        "pose_landmarker_heavy.task": 30664242,
+        "tasks-vision-1.2.3.aar": 486255,
+        "tasks-core-1.2.3.aar": 32552186
+      },
+      "model_urls": {
+        "lite": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task",
+        "full": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task",
+        "heavy": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task",
+        "docs_now_point_to": "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Full (also -Lite, -Heavy; same Apache-2.0 model)"
+      },
+      "model_input": "detector 224x224x3, landmarker 256x256x3",
+      "running_modes": {
+        "IMAGE": "stateless single frame",
+        "VIDEO": "synchronous; every frame in order; timestamps must increase monotonically (detectForVideo(MPImage, long timestampMs))",
+        "LIVE_STREAM": "async; drops frames when busy (camera preview only)"
+      },
+      "options_defaults": {
+        "numPoses": 1,
+        "minPoseDetectionConfidence": 0.5,
+        "minPosePresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5,
+        "outputSegmentationMasks": false
+      },
+      "result": {
+        "landmarks": "33 NormalizedLandmark per pose: x,y in [0,1] of the image, z relative to hip midpoint, visibility, presence",
+        "worldLandmarks": "33 Landmark in metres, origin = hip midpoint, visibility, presence"
+      },
+      "landmark_indices": {
+        "nose": 0,
+        "left_shoulder": 11,
+        "right_shoulder": 12,
+        "left_elbow": 13,
+        "right_elbow": 14,
+        "left_wrist": 15,
+        "right_wrist": 16,
+        "left_hip": 23,
+        "right_hip": 24,
+        "left_knee": 25,
+        "right_knee": 26,
+        "left_ankle": 27,
+        "right_ankle": 28,
+        "left_heel": 29,
+        "right_heel": 30,
+        "left_foot_index": 31,
+        "right_foot_index": 32
+      },
+      "model_card_limits": [
+        "single person only",
+        "subjects more than 4 m (14 ft) from the camera are out of scope",
+        "frames where the head is not visible are out of scope",
+        "z is up to scale, not metric depth"
+      ],
+      "published_speed": "Model card: Full model about 18 FPS CPU (XNNPACK) and about 40 FPS GPU on Pixel 3. No published Dimensity 9400 figure.",
+      "telemetry": "Privacy notice (developers.google.com/edge/mediapipe/solutions/privacy): input data stays on device; performance/utilization metrics are sent to Google. Maintainer in google-ai-edge/mediapipe#6291 (2026-07-06): telemetry on all platforms, no official opt-out API, 'will never send any input data'. Must be disclosed in Forge's privacy policy / Play Data safety.",
+      "license": "Apache-2.0 (POM and model card)",
+      "docs": [
+        "https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker",
+        "https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker/android",
+        "https://github.com/google-ai-edge/mediapipe/releases",
+        "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Full",
+        "https://developers.google.com/edge/mediapipe/solutions/privacy",
+        "https://github.com/google-ai-edge/mediapipe/issues/6291"
+      ],
+      "verification": {
+        "date": "2026-12-08",
+        "status": "confirmed with additions",
+        "checkedAgainst": "maven.google.com (dl.google.com/dl/android/maven2) maven-metadata.xml, POMs and HTTP HEAD; MediaPipe Pose Landmarker docs; Hugging Face model card; MediaPipe privacy page; GitHub issue #6291",
+        "changes": [
+          {
+            "field": "recent_versions",
+            "why": "1.2.0 added; full list is 1.0.0, 1.1.0, 1.1.1, 1.2.0-1.2.3, 1.3.0."
+          },
+          {
+            "field": "sizes",
+            "why": "1.2.3 AAR sizes added (the pinned version)."
+          },
+          {
+            "field": "transitive.others",
+            "why": "Exact versions from the POMs."
+          }
+        ],
+        "note": "litertlm-android 0.18.0 is optional=true in the 1.3.0 POM (confirmed; artifact exists, latest 0.20.1). AAR sizes 471,256 / 33,924,930 B confirmed. Input sizes 224/256, option defaults, landmark/worldLandmarks semantics, model-card limits (single person, 4 m, head visible, z up to scale), Full ~18 FPS CPU / ~40 FPS GPU on Pixel 3, Apache-2.0 all confirmed. Issue #6291 maintainer comment dated 2026-07-06 confirmed (telemetry on all platforms, no opt-out API, never sends input data). .so byte sizes not re-checked."
+      }
+    },
+    "mlkit_pose": {
+      "artifacts": {
+        "base": "com.google.mlkit:pose-detection:18.0.0-beta5",
+        "accurate": "com.google.mlkit:pose-detection-accurate:18.0.0-beta5",
+        "common": "com.google.mlkit:pose-detection-common:18.0.0-beta5",
+        "native": "com.google.mlkit:mediapipe-internal:17.0.0-beta10 (libxeno_native.so, 21,597,896 bytes arm64 uncompressed)"
+      },
+      "last_published": "2024-08-07 (maven lastUpdated 20240807012204); no release since",
+      "status": "beta, no SLA or deprecation policy",
+      "bundled_models": {
+        "base": "pose_landmark_detector_lite_f16_inf.tflite 2,813,968 B + pose_person_detector_f16.tflite 2,962,288 B",
+        "accurate": "pose_landmark_detector_full_f16_inf.tflite 6,434,928 B + pose_person_detector_f16.tflite 2,962,288 B"
+      },
+      "note_on_models": "The bundled models are the same BlazePose lite/full family MediaPipe ships, so accuracy differences are about the wrapper, not the network.",
+      "landmarks": "33 PoseLandmark constants (NOSE .. RIGHT_FOOT_INDEX) incl. shoulders 11/12, wrists 15/16, hips 23/24, knees 25/26, ankles 27/28; each has position, position3D, inFrameLikelihood (0..1)",
+      "z": "experimental, in image pixels, origin about mid-hips, not true 3D",
+      "modes": {
+        "STREAM_MODE": "default; detect once then track; low latency; for video/camera",
+        "SINGLE_IMAGE_MODE": "person detection every image; higher latency; no tracking"
+      },
+      "hardware": "setPreferredHardwareConfigs(CPU | CPU_GPU); first run usually CPU while acceleration is prepared",
+      "published_speed": "Base: about 30 fps Pixel 4, about 45 fps iPhone X. Accurate: slower, no figure published.",
+      "input_tips": "at least 480x360 image; subject at least 256x256 px; single person; face must be visible",
+      "manifest": "adds INTERNET and ACCESS_NETWORK_STATE (remote config) and uses-native-library libOpenCL.so (optional)",
+      "terms": "ML Kit terms (developers.google.com/ml-kit/terms): governed by Google APIs ToS; input images and outputs processed on device and not sent; ML Kit sends API performance/utilization metrics and may fetch model/accelerator updates; developer must inform users of metrics processing as required by law.",
+      "docs": [
+        "https://developers.google.com/ml-kit/vision/pose-detection",
+        "https://developers.google.com/ml-kit/vision/pose-detection/android",
+        "https://developers.google.com/ml-kit/terms"
+      ],
+      "verification": {
+        "date": "2026-12-08",
+        "status": "partially verified",
+        "checkedAgainst": "maven.google.com (dl.google.com/dl/android/maven2) maven-metadata.xml, POMs and HTTP HEAD POMs; ML Kit pose docs and terms",
+        "note": "All four artifacts/versions exist (pose-detection, -accurate, -common 18.0.0-beta5; mediapipe-internal 17.0.0-beta10). Dependencies confirmed: play-services-base 18.5.0 / basement 18.4.0 / tasks, firebase-components 16.1.0, datatransport 2.x, mlkit common 18.11.0, vision-common 17.3.0, okhttp 3.0.0 (via pose-detection-common). Beta/no SLA, ~30 fps Pixel 4 / ~45 fps iPhone X, z experimental in pixels, face must be visible, terms wording confirmed. NOT re-checked: bundled .tflite file sizes, libxeno_native.so size and 16 KB alignment, merged manifest permissions (INTERNET etc.), input_tips sizes."
+      }
+    }
+  },
+  "video_decoding": {
+    "recommendation": "Two-pass hybrid. Pass A: MediaExtractor on the content Uri (setDataSource(Context, Uri, null)) walks the video track's samples (readSampleData not needed, just getSampleTime + advance) to collect every frame's presentation timestamp, then sorts them (B-frames are stored in decode order). Pass B: MediaMetadataRetriever.getFramesAtIndex(start, n, BitmapParams ARGB_8888) in small batches; frame i in display order pairs with sorted timestamp i. Downscale each bitmap to the analysis size (long edge 960 px for pose, keep a luminance copy for bar tracking), feed it, recycle it. Use MediaCodec+ImageReader only if profiling on the X200 Pro shows MMR is the bottleneck.",
+    "why_timestamps_from_extractor": "Phone videos are frequently variable frame rate. getFrameAtIndex returns no timestamp, and index/fps is wrong for VFR, which would corrupt every velocity number. MediaExtractor sample times are the container PTS in microseconds.",
+    "mediametadataretriever": {
+      "getFrameAtIndex(int[, BitmapParams])": "API 28. Throws IllegalArgumentException for an invalid index. Frame count from METADATA_KEY_VIDEO_FRAME_COUNT (API 28).",
+      "getFramesAtIndex(int start, int n[, BitmapParams])": "API 28. Docs: preferred over getFrameAtIndex for consecutive frames 'for efficiency'. May return fewer bitmaps than asked if retrieval fails.",
+      "BitmapParams": "API 30 (setPreferredConfig ARGB_8888/RGB_565; getActualConfig).",
+      "getFrameAtTime(timeUs, OPTION_CLOSEST)": "fallback for API 26-27; docs warn OPTION_CLOSEST 'often has larger performance overhead'. Expect it to be slow (seek to sync frame + decode forward every call).",
+      "getScaledFrameAtTime": "API 27; scales to fit dstWidth x dstHeight (still a per-time seek).",
+      "rotation": "Frames are returned upright: AOSP media/jni/android_media_MediaMetadataRetriever.cpp getBitmapFromVideoFrame swaps width/height for 90/270 and rotates pixels by videoFrame->mRotationAngle. So landmarks and bar coordinates are in display orientation. METADATA_KEY_VIDEO_ROTATION (0/90/180/270) is still read to report display size.",
+      "other_keys": "METADATA_KEY_CAPTURE_FRAMERATE (float, if present), METADATA_KEY_DURATION (ms), VIDEO_WIDTH/HEIGHT (pre-rotation)",
+      "memory": "A 1080p ARGB_8888 frame is 1920*1080*4 = 8.3 MB; 4K is 33.2 MB. Batch size = clamp(64 MB / frameBytes, 1, 8) -> 7 for 1080p, 1 for 4K. Recycle immediately after downscale. Never hold the video; only per-frame landmark arrays and bar coordinates (a few KB per frame) survive."
+    },
+    "mediacodec_path": {
+      "how": "MediaExtractor selects the video track -> MediaCodec decoder configured with an ImageReader surface (ImageFormat.YUV_420_888 or PRIVATE + GPU scale) or ByteBuffer output; BufferInfo.presentationTimeUs gives the timestamp of each output frame directly.",
+      "pros": "Fastest, streams sequentially, no per-call seek, exact PTS, Y plane is free grayscale for the bar tracker.",
+      "cons": "Rotation is NOT applied (must rotate coordinates using KEY_ROTATION / METADATA_KEY_VIDEO_ROTATION); vendor color-format quirks; more code (async callbacks, EOS handling).",
+      "when": "Use if MMR batches make analysis of a 60 fps, 30 s clip take longer than about 60 s on the X200 Pro, or for the API 26-27 path instead of getFrameAtTime."
+    },
+    "media3_note": "androidx.media3:media3-inspector-frame (androidx.media3.inspector.frame.FrameExtractor) is STABLE: the module was introduced in 1.10.0 (2026-03-26) and 1.11.0 / 1.11.1 (2026-09-10) are stable releases on Google Maven; 1.12.0-rc01 (2026-11-25) is the newest pre-release. media3-inspector 1.11.x holds MetadataRetriever and MediaExtractorCompat (moved out of exoplayer in 1.11.0). FrameExtractor is therefore a supported alternative to MMR/MediaCodec today; evaluate it (API, PTS exposure, speed on the X200 Pro) before writing a custom MediaCodec path.",
+    "privacy": "Use the picked Uri directly (no copy to cache). Take no persistable URI permission. Process on Dispatchers.Default in a coroutine scoped to the screen so cancellation releases the retriever.",
+    "docs": [
+      "https://developer.android.com/reference/android/media/MediaMetadataRetriever",
+      "https://developer.android.com/reference/android/media/MediaExtractor",
+      "https://developer.android.com/reference/android/media/MediaCodec",
+      "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/media/jni/android_media_MediaMetadataRetriever.cpp"
+    ],
+    "verification": {
+      "date": "2026-12-08",
+      "status": "corrected",
+      "checkedAgainst": "maven.google.com (dl.google.com/dl/android/maven2) maven-metadata.xml, POMs and HTTP HEAD (media3-inspector-frame metadata lists 1.11.0-beta01 ... 1.11.1, 1.12.0-alpha01 ... rc01); developer.android.com media3 release notes; MediaMetadataRetriever reference",
+      "changes": [
+        {
+          "field": "media3_note",
+          "was": "media3-inspector-frame (FrameExtractor) exists only as 1.12.0-rc01 on Google Maven (2026-11-25); not stable ... Revisit when 1.12.0 is stable.",
+          "now": "stable since 1.10.0; latest stable 1.11.1",
+          "why": "False: maven-metadata lists stable 1.11.0 and 1.11.1, and release notes show the module was added in 1.10.0."
+        }
+      ],
+      "note": "MMR doc text confirmed: getFramesAtIndex preferred 'for efficiency', may return fewer frames, throws IllegalArgumentException for invalid index/count; OPTION_CLOSEST 'often has larger performance overhead'. API levels (28 for *AtIndex and VIDEO_FRAME_COUNT, 30 for BitmapParams, 27 for getScaledFrameAtTime) were not shown on the fetched page and are from prior knowledge; AOSP rotation claim not re-checked."
+    }
+  },
+  "bar_tracking": {
+    "recommendation": "Pure Kotlin, no OpenCV. User taps the plate centre on the first frame (bar at rest), then drags to the plate rim (or Forge auto-fits the rim, see below). Track with normalized cross-correlation (NCC) template matching on a downscaled luminance image inside a search window predicted by constant velocity, with a circle-fit refinement and the pose wrist landmark as a sanity check and re-acquisition hint.",
+    "pipeline": [
+      "1. Calibration frame: user taps plate centre C0. Forge searches radii r in [0.04, 0.35] * frameHeight for the circle centred near C0 with the strongest radial gradient (sum of |dI/dr| along 64 rays). User can correct by dragging the rim handle. Scale: pxPerMetre = 2r / plateDiameterM (default 0.450).",
+      "2. Template: square patch of side about 0.6 * 2r centred on C0 (hub + inner ring texture), from a luminance image downscaled so the plate is about 80-120 px across.",
+      "3. Per frame: predict P = last + velocity*dt; search window = template size + 2 * max(0.15 * r, 1.5 * |predicted step|); NCC via integral images (sum and sum-of-squares) so each candidate costs one dot product; coarse search at half resolution then +-2 px refine at full; sub-pixel peak by fitting a parabola to the 3x3 NCC neighbourhood.",
+      "4. Confidence: accept if peak NCC >= 0.6. Template update: T = 0.9*T + 0.1*patch only when NCC >= 0.85 (avoids drift); always keep the original template and re-match against it every 15 frames.",
+      "5. Refinement: every frame, re-fit the circle centre with r fixed (radial-gradient vote in a +-0.1r neighbourhood). Use the circle centre when its score is strong; otherwise the NCC centre.",
+      "6. Loss handling: if NCC < 0.6 for 3 frames, re-search a larger window centred on the wrist landmark side nearest the camera (bench/deadlift: wrists are at the bar; squat: bar is on the back between shoulder and wrist, so use shoulder landmark + calibrated offset). Mark those frames as low-confidence and exclude them from velocity scoring.",
+      "7. Kinematics: smooth vertical position with a Savitzky-Golay filter (window about 0.1 s, order 2) using the real PTS, differentiate the fitted polynomial for velocity; mean concentric velocity per rep = displacement / concentric duration; peak velocity from the smoothed series."
+    ],
+    "compute_estimate": "Template about 60x60 px, search window about 100x100 at full res after coarse pass: about 3,600 MACs per candidate * (about 2,500 coarse candidates at half res / 4 + 25 refine) is about 2.5 M MACs per frame, well under 5 ms in Kotlin on a Dimensity 9400 core (estimate, not measured).",
+    "why_not_opencv": "org.opencv:opencv:5.1.0 (Maven Central, published 2026-11-10) AAR is 147,907,333 bytes with all ABIs; even split per ABI it adds tens of MB of native code for one matchTemplate + one tracker. NCC with integral images, a radial-gradient circle fit and a Savitzky-Golay filter are each under ~200 lines of Kotlin and fully unit-testable on the JVM. OpenCV's CSRT/KCF live in opencv_contrib tracking and are not in the default Android package, so they would not even come for free.",
+    "approaches_seen_in_the_wild": {
+      "template_matching_or_opencv_trackers": "Marticles/barbell-path-tracker (OpenCV; nine selectable trackers including TemplateMatching, KCF, CSRT) - https://github.com/Marticles/barbell-path-tracker",
+      "fiducial_tags": "dw2kim/BarbellTrackingCode and NeythonLecStreitz/BarbellTrackingCode (ArUco tag on the plate, recommend 60 fps side-on) - https://github.com/NeythonLecStreitz/BarbellTrackingCode ; SwRI single-camera 3D barbell tracking with feature templates and AprilTags",
+      "hough_circle": "DaveBergstein/BarTrace (MATLAB imfindcircles on the plate; author notes it often fails to find the plate and is slow) - https://github.com/DaveBergstein/BarTrace",
+      "commercial_apps": "Qwik VBT, Metric VBT, MyLift track a plate of known diameter and ask for the diameter when non-standard"
+    },
+    "evidence": {
+      "citation": "Renner A, Mitter B, Baca A. Concurrent validity of novel smartphone-based apps monitoring barbell velocity in powerlifting exercises. PLoS One. 2024;19(11):e0313919. doi:10.1371/journal.pone.0313919",
+      "setup": "iPhone SE 2022 on a 1 m stand, 3 m lateral to the barbell end, bar centre centred in frame; Qwik VBT used native 1080p 60 fps footage; Vicon 200 Hz reference",
+      "findings": "Qwik VBT and the RepOne transducer valid for mean concentric velocity (RMSE 0.01-0.04 m/s); Metric and MyLift less valid (RMSE 0.04-0.14 m/s) except Metric bench (RMSE 0.04 m/s); Metric missed 52 reps and logged 16 ghost reps; MyLift missed 175 reps. Results only under favourable conditions (fixed stand, good light).",
+      "implication_for_forge": "Plate tracking at 60 fps from about 3 m side-on can reach transducer-level mean velocity accuracy; rep detection robustness is where apps fail, so Forge should derive reps from the bar's vertical trajectory AND pose (hip/knee angle cycles) and show its confidence."
+    },
+    "plate_scaling": {
+      "iwf": "Largest discs 450 mm diameter, tolerance +-1 mm (IWF equipment rules; 10 kg and above competition discs 45 cm +-0.1 cm)",
+      "ipf": "IPF Technical Rules state discs must not exceed 45 cm; not re-verified in this pass (PDF could not be parsed).",
+      "default": "0.450 m for 20/25 kg plates and full-size bumpers; settings field for other diameters (e.g. 5/10 kg iron plates, which are smaller - user must enter or pick 'smaller plate').",
+      "error_sources": "Camera not perpendicular to the bar axis (plate appears as an ellipse: use the major axis for scale and warn if minor/major < 0.9); plate not at the same depth as the bar path plane (negligible, bar moves in that plane); lens distortion near frame edges (ask user to keep the lift in the middle third)."
+    },
+    "docs": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11575817",
+      "https://iwf.sport/weightlifting_/equipment/",
+      "https://repo1.maven.org/maven2/org/opencv/opencv/"
+    ],
+    "verification": {
+      "date": "2026-12-08",
+      "status": "confirmed",
+      "checkedAgainst": "maven.google.com (dl.google.com/dl/android/maven2) maven-metadata.xml, POMs and HTTP HEAD; repo1.maven.org org/opencv/opencv metadata and HEAD; Renner 2024 full text (PMC11575817)",
+      "note": "org.opencv:opencv 5.1.0 is the latest on Maven Central (lastUpdated 20261110131348), AAR 147,907,333 B. Renner setup (3 x iPhone SE 2022, 1 m stand, 3 m lateral, QW from native 1920x1080 60 fps, Vicon 200 Hz) and findings confirmed. IWF/IPF disc rules not re-checked (iwf.sport returned 403); GitHub repos and compute estimate not checked."
+    }
+  },
+  "recording": {
+    "artifact": "androidx.camera:camera-video:1.6.2 (same version.ref 'camera' as the existing camera-core/camera2/lifecycle/view entries). camera-video 1.7.0 is out (2026-11-18) but bump all CameraX artifacts together, not just this one.",
+    "output": "MediaStoreOutputOptions.Builder(contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI).setContentValues(ContentValues{ DISPLAY_NAME = 'Forge-<lift>-<yyyyMMdd-HHmmss>.mp4', MIME_TYPE = 'video/mp4', RELATIVE_PATH = Environment.DIRECTORY_MOVIES + '/Forge Form' }). Android 10+ needs no storage permission. Android 8-9 (API 26-28): RELATIVE_PATH does not exist and writing to MediaStore needs WRITE_EXTERNAL_STORAGE; mirror GalleryPhotos.kt and use FileDescriptorOutputOptions on a document the user creates with ACTION_CREATE_DOCUMENT.",
+    "audio": "Do not call withAudioEnabled(); no RECORD_AUDIO permission, smaller files, nothing extra to explain.",
+    "frame_rate_60": {
+      "preferred_api": "SessionConfig (camera-core 1.6.2): build SessionConfig(useCases = listOf(preview, videoCapture)), query cameraInfo.getSupportedFrameRateRanges(sessionConfig); if Range(60,60) (or a range with upper 60) is present, rebuild with frameRateRange = that range (SessionConfig constructor param / SessionConfig.Builder.setFrameRateRange) and bindToLifecycle(owner, DEFAULT_BACK_CAMERA, sessionConfig). Otherwise fall back to 30.",
+      "legacy_api": "VideoCapture.Builder(recorder).setTargetFrameRate(Range(60, 60)) also exists in 1.6.2 but is a request, not a guarantee.",
+      "verified": "javap on camera-core-1.6.2 and camera-video-1.6.2 classes.jar: SessionConfig(List<UseCase>, ViewPort, List<CameraEffect>, Range<Integer>), SessionConfig.Builder.setFrameRateRange(Range<Integer>), CameraInfo.getSupportedFrameRateRanges(SessionConfig), VideoCapture.Builder.setTargetFrameRate(Range<Integer>), MediaStoreOutputOptions.Builder.setContentValues(ContentValues).",
+      "quality": "QualitySelector.fromOrderedList(listOf(Quality.FHD, Quality.HD), FallbackStrategy.lowerQualityOrHigherThan(Quality.HD)). 1080p60 is plenty; 4K60 quadruples decode cost and memory for no tracking gain.",
+      "high_speed_not_needed": "HighSpeedVideoSessionConfig (120/240 fps) exists but forces Preview+VideoCapture only and slow-motion semantics; 60 fps is what the validated apps used.",
+      "verification": "After recording, read METADATA_KEY_CAPTURE_FRAMERATE / count extractor samples to confirm actual fps; analysis never assumes nominal fps."
+    },
+    "post_record_flow": "On VideoRecordEvent.Finalize without error, outputResults.outputUri is the gallery item; analyse it with the same decode path as a picked video. Forge stores no reference to the Uri after the screen closes.",
+    "docs": [
+      "https://developer.android.com/media/camera/camerax/video-capture",
+      "https://developer.android.com/jetpack/androidx/releases/camera",
+      "https://developer.android.com/reference/androidx/camera/video/MediaStoreOutputOptions",
+      "https://developer.android.com/reference/androidx/camera/core/SessionConfig"
+    ],
+    "verification": {
+      "date": "2026-12-08",
+      "status": "partially verified",
+      "checkedAgainst": "maven.google.com (dl.google.com/dl/android/maven2) maven-metadata.xml, POMs and HTTP HEAD; developer.android.com SessionConfig reference (1.7 docs)",
+      "note": "camera-video 1.6.2 and 1.7.0 exist (metadata lastUpdated 20261118180457). SessionConfig (added 1.5.0) has a frameRateRange and CameraInfo.getSupportedFrameRateRanges(SessionConfig) exists. Important constraint from the docs: when SessionConfig.frameRateRange is set, no use case may also call setTargetFrameRate (IllegalArgumentException), so use one path or the other, not both. The current constructor in 1.7 docs has 6 parameters (adds required/preferred GroupableFeature sets; GroupableFeature.FPS_60 is another way to ask for 60 fps); the 4-parameter 1.6.2 signature from javap was not re-checked."
+    }
+  },
+  "gradle_additions": {
+    "libs.versions.toml": {
+      "versions": {
+        "mediapipeTasks": "1.2.3"
+      },
+      "libraries": {
+        "mediapipe-tasks-vision": "{ group = \"com.google.mediapipe\", name = \"tasks-vision\", version.ref = \"mediapipeTasks\" }",
+        "androidx-camera-video": "{ group = \"androidx.camera\", name = \"camera-video\", version.ref = \"camera\" }"
+      }
+    },
+    "assets": "app/src/main/assets/pose_landmarker_full.task (download once from the storage.googleapis.com URL above, commit or fetch in a Gradle task; androidResources { noCompress += \"task\" } so it can be memory-mapped)",
+    "apk_impact_arm64": "about 16 MB native (.so, uncompressed) + 9.4 MB model; ship as App Bundle so only arm64-v8a is delivered to the X200 Pro",
+    "verification": {
+      "date": "2026-12-08",
+      "status": "confirmed",
+      "checkedAgainst": "maven.google.com (dl.google.com/dl/android/maven2) maven-metadata.xml, POMs and HTTP HEAD",
+      "note": "tasks-vision 1.2.3 and camera-video (version.ref camera = 1.6.2) resolve on Google Maven. Native .so size not re-checked."
+    }
+  },
+  "unverified": [
+    "Per-frame latency of Pose Landmarker Full on the Dimensity 9400 (GPU or CPU); only Pixel 3 model-card figures exist.",
+    "Whether the X200 Pro back camera exposes Range(60,60) for Preview+VideoCapture at FHD through CameraX getSupportedFrameRateRanges.",
+    "MMR getFramesAtIndex throughput on the X200 Pro for 1080p60 HEVC.",
+    "IPF 45 cm maximum disc diameter (IWF 450 +-1 mm verified via search snippet of iwf.sport; page itself returned 403).",
+    "NCC compute estimate (<5 ms/frame) is arithmetic, not measured.",
+    "MediaPipe tasks AAR minSdk values (1.2.3 = 24, 1.3.0 = 28) and 16 KB alignment: claimed from unzipping, not re-checked in verification; official setup guide says minSdk 28.",
+    "CameraX 1.6.2 SessionConfig 4-parameter constructor (javap claim) not re-checked; 1.7 docs show a 6-parameter constructor.",
+    "MediaMetadataRetriever API levels are from prior knowledge, not the fetched reference page."
+  ],
+  "verification": {
+    "date": "2026-12-08",
+    "method": "Every Maven coordinate checked against maven-metadata.xml on Google Maven (and Maven Central for OpenCV / MediaPipe absence); POM dependency lists read; AAR and model sizes checked with HTTP HEAD; API claims checked against developer.android.com / developers.google.com pages.",
+    "artifacts_confirmed": [
+      "com.google.mediapipe:tasks-vision 1.2.1, 1.2.2, 1.2.3, 1.3.0",
+      "com.google.mediapipe:tasks-core 1.2.3, 1.3.0",
+      "com.google.ai.edge.litertlm:litertlm-android 0.18.0",
+      "com.google.mlkit:pose-detection / pose-detection-accurate / pose-detection-common 18.0.0-beta5",
+      "com.google.mlkit:mediapipe-internal 17.0.0-beta10",
+      "com.google.mlkit:barcode-scanning 17.3.0",
+      "androidx.camera:camera-video and camera-core 1.6.2, 1.7.0",
+      "androidx.media3:media3-inspector-frame 1.11.1 (stable), 1.12.0-rc01",
+      "androidx.media3:media3-inspector 1.11.1",
+      "org.opencv:opencv 5.1.0 (Maven Central)",
+      "com.android.tools.build:gradle 9.4.0"
+    ],
+    "corrections": [
+      "video_decoding.media3_note: FrameExtractor is NOT rc-only; stable since 1.10.0, latest stable 1.11.1",
+      "pose.mediapipe_tasks_vision: version list, 1.2.3 sizes and exact transitive versions added",
+      "recording: SessionConfig frameRateRange cannot be combined with VideoCapture.Builder.setTargetFrameRate"
+    ],
+    "removed": []
+  }
+}

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -235,7 +236,9 @@ internal fun SlotCard(
     onDelete: (SetLog) -> Unit,
     onHowTo: () -> Unit,
     onSwap: (() -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Form check for a logged working set (not warm-ups). */
+    onCheckForm: ((SetLog) -> Unit)? = null
 ) {
     val p = slot.prescription
     var showNotes by rememberSaveable(slot.key) { mutableStateOf(false) }
@@ -313,7 +316,11 @@ internal fun SlotCard(
             val logged = working.getOrNull(i)
             val target = p.sets.getOrNull(i)
             when {
-                logged != null -> LoggedRow(logged, "${i + 1}", target, unit, logged.id in prSetIds, onDelete = { onDelete(logged) })
+                logged != null -> LoggedRow(
+                    logged, "${i + 1}", target, unit, logged.id in prSetIds,
+                    onDelete = { onDelete(logged) },
+                    onCheckForm = onCheckForm?.let { open -> { open(logged) } }
+                )
                 i == working.size -> SetEditor(
                     editorKey = "${slot.key}_$i",
                     title = "Set ${i + 1} of $planned" + (target?.label?.let { " · $it" } ?: ""),
@@ -372,7 +379,15 @@ private fun SetBadge(label: String, done: Boolean, warm: Boolean) {
 }
 
 @Composable
-private fun LoggedRow(set: SetLog, label: String, target: SetTarget?, unit: WeightUnit, isPr: Boolean, onDelete: () -> Unit) {
+private fun LoggedRow(
+    set: SetLog,
+    label: String,
+    target: SetTarget?,
+    unit: WeightUnit,
+    isPr: Boolean,
+    onDelete: () -> Unit,
+    onCheckForm: (() -> Unit)? = null
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -401,6 +416,19 @@ private fun LoggedRow(set: SetLog, label: String, target: SetTarget?, unit: Weig
             Icon(Icons.Outlined.EmojiEvents, "Personal record", tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.weight(1f))
+        if (onCheckForm != null && !set.isWarmup) {
+            Icon(
+                Icons.Outlined.Videocam,
+                "Check form for this set",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onCheckForm)
+                    .padding(5.dp)
+            )
+            Spacer(Modifier.width(4.dp))
+        }
         Icon(
             Icons.Outlined.Close,
             "Delete set",

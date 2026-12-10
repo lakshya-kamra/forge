@@ -14,6 +14,7 @@ import com.laksh.forge.data.reminders.DeepLinks
 import com.laksh.forge.feature.coach.CoachScreen
 import com.laksh.forge.feature.exercise.ExerciseBrowserScreen
 import com.laksh.forge.feature.exercise.ExerciseDetailScreen
+import com.laksh.forge.feature.formcheck.FormCheckScreen
 import com.laksh.forge.feature.library.LibraryScreen
 import com.laksh.forge.feature.library.ProgramDetailScreen
 import com.laksh.forge.feature.log.LogScreen
@@ -59,6 +60,7 @@ object Routes {
     const val SETTINGS_PROFILE = "settings/profile"
     const val SETTINGS_APPEARANCE = "settings/appearance"
     const val SETTINGS_DATA = "settings/data"
+    const val FORM_CHECK = "formcheck/{exerciseKey}?setLogId={setLogId}"
 
     val TOP_LEVEL = listOf(TODAY, TRAIN, TRENDS, COACH, SETTINGS)
 
@@ -66,6 +68,9 @@ object Routes {
     fun program(id: String) = "library/${Uri.encode(id)}"
     /** [key] is a canonical exercise id or a free-text exercise name. */
     fun exercise(key: String) = "exercise/${Uri.encode(key)}"
+    /** [setLogId] links the result to a logged set; null when started from an exercise page. */
+    fun formCheck(exerciseKey: String, setLogId: Long? = null) =
+        "formcheck/${Uri.encode(exerciseKey)}" + (setLogId?.let { "?setLogId=$it" } ?: "")
 
     fun isTopLevel(route: String?) = route in TOP_LEVEL
 }
@@ -119,7 +124,8 @@ fun ForgeNavHost(nav: NavHostController, modifier: Modifier = Modifier) {
             SessionScreen(
                 sessionId = e.arguments?.getLong("sessionId") ?: 0L,
                 onExit = back,
-                onOpenExercise = openExercise
+                onOpenExercise = openExercise,
+                onCheckForm = { key, setId -> nav.navigate(Routes.formCheck(key, setId)) }
             )
         }
         composable(Routes.ONBOARDING) {
@@ -140,6 +146,20 @@ fun ForgeNavHost(nav: NavHostController, modifier: Modifier = Modifier) {
         composable(Routes.EXERCISE) { e ->
             ExerciseDetailScreen(
                 exerciseKey = Uri.decode(e.arguments?.getString("exerciseKey").orEmpty()),
+                onBack = back,
+                onCheckForm = { key -> nav.navigate(Routes.formCheck(key)) }
+            )
+        }
+        composable(
+            Routes.FORM_CHECK,
+            arguments = listOf(
+                navArgument("exerciseKey") { type = NavType.StringType },
+                navArgument("setLogId") { type = NavType.LongType; defaultValue = -1L }
+            )
+        ) { e ->
+            FormCheckScreen(
+                exerciseKey = Uri.decode(e.arguments?.getString("exerciseKey").orEmpty()),
+                setLogId = e.arguments?.getLong("setLogId")?.takeIf { it > 0 },
                 onBack = back
             )
         }

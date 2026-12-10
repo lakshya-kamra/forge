@@ -68,7 +68,9 @@ fun SessionScreen(
         key = "session_$sessionId",
         factory = SessionViewModel.factory(sessionId)
     ),
-    onOpenExercise: (String) -> Unit = {}
+    onOpenExercise: (String) -> Unit = {},
+    /** Opens Form check for a logged working set; the result is linked to that set. */
+    onCheckForm: ((exerciseKey: String, setLogId: Long) -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
@@ -146,6 +148,9 @@ fun SessionScreen(
                             onDelete = { vm.deleteSet(it) },
                             onHowTo = { onOpenExercise(slot.exerciseId ?: ExerciseCatalog.keyFor(slot.name)) },
                             onSwap = if (slot.index >= 0) ({ vm.openSwap(slot.key) }) else null,
+                            onCheckForm = onCheckForm?.let { open ->
+                                { set -> open(set.exerciseId ?: slot.exerciseId ?: set.exerciseName, set.id) }
+                            },
                             modifier = Modifier.animateItem()
                         )
                     }

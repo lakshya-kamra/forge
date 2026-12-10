@@ -26,8 +26,8 @@ android {
         applicationId = "com.laksh.forge"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 4
+        versionName = "2.2.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -63,6 +63,23 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    // The Form check pose model is memory-mapped by MediaPipe, which needs it stored uncompressed.
+    androidResources {
+        noCompress += "task"
+    }
+
+    // MediaPipe's native library is ~16-23 MB per CPU type. One APK per ABI keeps the phone
+    // download near 45 MB instead of ~114 MB for a universal build. arm64-v8a is the one
+    // modern phones (vivo X200 Pro included) use; x86_64 is for the emulator.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = false
+        }
     }
 
     packaging {
@@ -148,7 +165,10 @@ dependencies {
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
+    implementation(libs.androidx.camera.video)
     implementation(libs.mlkit.barcode)
+    // Form check pose (on-device; frames never leave the phone).
+    implementation(libs.mediapipe.tasks.vision)
 
     implementation(libs.androidx.health.connect)
 

@@ -295,3 +295,21 @@ data class WeeklyCheckin(
     val adjustmentKcal: Int = 0,
     val summary: String = ""
 )
+
+/**
+ * One Form check result (schema v3). Numbers only: the video stays in the person's gallery and
+ * Forge keeps no Uri, frame or thumbnail. [metricsJson] is FormCheckJson (versioned) from
+ * feature/formcheck. No foreign key to set_log, so deleting a set keeps its form history.
+ */
+@Entity(tableName = "form_check", indices = [Index("exerciseId"), Index("timestamp"), Index("setLogId")])
+data class FormCheckEntry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val timestamp: Long,
+    val exerciseId: String,
+    val setLogId: Long? = null,
+    /** FormLift.id, e.g. "squat_high_bar". */
+    val lift: String,
+    /** Null when the quality gate failed ("not enough to score"). */
+    val score: Int? = null,
+    val metricsJson: String
+)

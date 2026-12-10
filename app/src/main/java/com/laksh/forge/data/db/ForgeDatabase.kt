@@ -23,13 +23,16 @@ import androidx.room.RoomDatabase
         ProgressPhoto::class,
         PhasePlan::class,
         TrainingMax::class,
-        WeeklyCheckin::class
+        WeeklyCheckin::class,
+        // v3
+        FormCheckEntry::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
     // v1 -> v2 only adds tables and nullable/defaulted columns, which Room migrates itself.
     // Never add fallbackToDestructiveMigration: it would silently wipe a user's logs.
-    autoMigrations = [AutoMigration(from = 1, to = 2)]
+    // v2 -> v3 only adds the form_check table.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)]
 )
 abstract class ForgeDatabase : RoomDatabase() {
     abstract fun foodDao(): FoodDao
@@ -48,6 +51,9 @@ abstract class ForgeDatabase : RoomDatabase() {
     abstract fun insightsDao(): InsightsDao
     abstract fun exerciseDao(): ExerciseDao
     abstract fun backupDao(): BackupDao
+
+    // v3
+    abstract fun formCheckDao(): FormCheckDao
 
     companion object {
         @Volatile private var instance: ForgeDatabase? = null

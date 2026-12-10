@@ -3,12 +3,21 @@ package com.laksh.forge.feature.exercise
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Videocam
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -33,9 +42,11 @@ import kotlinx.coroutines.launch
  * One lift: the 3D demonstration, what it trains, how to do it, tutorials, photos and the
  * user's own history. [exerciseKey] is a catalog id, or a raw name from a program or log
  * that the catalog does not know; the latter still gets history and trusted search links.
+ * [onCheckForm] opens Form check for this exercise (any exercise; squat, bench and deadlift get
+ * the full analysis and the Form check screen says so itself).
  */
 @Composable
-fun ExerciseDetailScreen(exerciseKey: String, onBack: () -> Unit) {
+fun ExerciseDetailScreen(exerciseKey: String, onBack: () -> Unit, onCheckForm: ((String) -> Unit)? = null) {
     val vm: ExerciseDetailViewModel = viewModel(
         key = "exercise_$exerciseKey",
         factory = ExerciseDetailViewModel.factory(exerciseKey)
@@ -106,6 +117,25 @@ fun ExerciseDetailScreen(exerciseKey: String, onBack: () -> Unit) {
             } else {
                 item(key = "photos-hero", contentType = "photos") {
                     PhotoHero(info.name, info.images, "No 3D demonstration for this exercise yet.")
+                }
+            }
+
+            if (onCheckForm != null) {
+                item(key = "form-check", contentType = "action") {
+                    FilledTonalButton(
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            onCheckForm(info?.id ?: exerciseKey)
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItem()
+                    ) {
+                        Icon(Icons.Outlined.Videocam, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Check my form")
+                    }
                 }
             }
 
